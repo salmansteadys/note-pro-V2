@@ -1,0 +1,3169 @@
+<!DOCTYPE html>
+<html lang="bn" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Smart Note BD – All-in-One Personal Digital Notebook, Rich Editor, Image & Document Vault, Checklist, and A4 PDF/JPG Exporter." />
+  <title>SMART NOTE BD – ALL-IN-ONE NOTE MANAGER</title>
+
+  <!-- Google Fonts: Bengali (Hind Siliguri, Noto Sans Bengali), English (Inter), Arabic Calligraphy (Amiri) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Hind Siliguri"', '"Noto Sans Bengali"', '"Inter"', 'sans-serif'],
+            bengali: ['"Hind Siliguri"', '"Noto Sans Bengali"', 'sans-serif'],
+            english: ['"Inter"', 'sans-serif'],
+            arabic: ['"Amiri"', 'serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              300: '#5eead4',
+              400: '#2dd4bf',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- html2canvas & jsPDF for crisp Bengali JPG & Multi-Page A4 PDF Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --base-font-size: 16px;
+    }
+    html {
+      font-size: var(--base-font-size);
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', 'Inter', sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.7);
+    }
+
+    /* Rich Editor Styles */
+    #note-editor-content {
+      min-height: 280px;
+      outline: none;
+      line-height: 1.75;
+      word-break: break-word;
+    }
+    #note-editor-content:empty:before {
+      content: attr(data-placeholder);
+      color: #94a3b8;
+      pointer-events: none;
+      display: block;
+    }
+    #note-editor-content h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin: 0.6rem 0;
+    }
+    #note-editor-content h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 0.5rem 0;
+    }
+    #note-editor-content h3 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 0.4rem 0;
+    }
+    #note-editor-content ul {
+      list-style-type: disc;
+      padding-left: 1.5rem;
+      margin: 0.5rem 0;
+    }
+    #note-editor-content ol {
+      list-style-type: decimal;
+      padding-left: 1.5rem;
+      margin: 0.5rem 0;
+    }
+    #note-editor-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75rem 0;
+    }
+    #note-editor-content th,
+    #note-editor-content td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 10px;
+      min-width: 60px;
+    }
+    .dark #note-editor-content th,
+    .dark #note-editor-content td {
+      border-color: #475569;
+    }
+    #note-editor-content a {
+      color: #0d9488;
+      text-decoration: underline;
+    }
+
+    /* A4 Print & Export Sheet Styling */
+    .a4-preview-sheet {
+      width: 794px;
+      min-height: 1123px;
+      background: #ffffff;
+      color: #0f172a;
+      padding: 44px 48px;
+      box-sizing: border-box;
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', 'Inter', sans-serif;
+      position: relative;
+    }
+    .a4-preview-sheet table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+    }
+    .a4-preview-sheet th,
+    .a4-preview-sheet td {
+      border: 1px solid #94a3b8;
+      padding: 6px 10px;
+    }
+    .a4-preview-sheet ul {
+      list-style-type: disc;
+      padding-left: 1.5rem;
+    }
+    .a4-preview-sheet ol {
+      list-style-type: decimal;
+      padding-left: 1.5rem;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #print-export-area,
+      #print-export-area * {
+        visibility: visible !important;
+      }
+      #print-export-area {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        z-index: 99999 !important;
+      }
+    }
+
+    /* Splash Screen Fade */
+    #splash-screen {
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+  <!-- SPLASH SCREEN (PWA / Mobile Ready) -->
+  <div id="splash-screen" class="fixed inset-0 z-[100] bg-gradient-to-br from-teal-700 via-teal-800 to-slate-900 flex flex-col items-center justify-center text-white p-6">
+    <div class="w-20 h-20 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center shadow-2xl mb-4">
+      <i data-lucide="notebook-pen" class="w-10 h-10 text-teal-200"></i>
+    </div>
+    <p class="font-arabic text-2xl sm:text-3xl text-teal-200 mb-2">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+    <h1 class="text-2xl sm:text-3xl font-bold tracking-wide">SMART NOTE BD</h1>
+    <p class="text-teal-100/80 text-sm mt-1">All-in-One Personal Digital Notebook</p>
+    <div class="mt-6 w-40 h-1.5 bg-white/20 rounded-full overflow-hidden">
+      <div class="h-full bg-teal-300 rounded-full animate-pulse w-3/4"></div>
+    </div>
+  </div>
+
+  <!-- TOAST / NOTIFICATION BANNER (Replaces alert()) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-[92vw] sm:max-w-sm pointer-events-none"></div>
+
+  <!-- CUSTOM CONFIRMATION / INPUT MODAL (Replaces confirm() & prompt()) -->
+  <div id="dialog-modal" class="fixed inset-0 z-[85] hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-md p-5">
+      <h3 id="dialog-title" class="text-lg font-bold text-slate-900 dark:text-white mb-2">নিশ্চিত করুন</h3>
+      <p id="dialog-message" class="text-sm text-slate-600 dark:text-slate-300 mb-4"></p>
+      <div id="dialog-inputs" class="space-y-3 mb-4 hidden"></div>
+      <div class="flex justify-end gap-2">
+        <button id="dialog-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">বাতিল</button>
+        <button id="dialog-confirm-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-teal-600 text-white hover:bg-teal-700 transition">নিশ্চিত</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXPORT & A4 PRINT PREVIEW MODAL -->
+  <div id="export-modal" class="fixed inset-0 z-[80] hidden bg-slate-900/75 backdrop-blur-xs flex flex-col">
+    <div class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <i data-lucide="file-check-2" class="w-5 h-5 text-teal-600"></i>
+        <h3 class="font-bold text-base sm:text-lg" data-i18n="export_preview">A4 প্রিভিউ ও ডাউনলোড</h3>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="App.downloadExportJPG()" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-xs">
+          <i data-lucide="image" class="w-4 h-4"></i>
+          <span>JPG ডাউনলোড</span>
+        </button>
+        <button onclick="App.downloadExportPDF()" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-xs">
+          <i data-lucide="file-down" class="w-4 h-4"></i>
+          <span>A4 PDF ডাউনলোড</span>
+        </button>
+        <button onclick="window.print()" class="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-xs">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span>প্রিন্ট</span>
+        </button>
+        <button onclick="App.closeExportModal()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+    <div class="flex-1 overflow-auto p-3 sm:p-6 flex justify-center bg-slate-200/80 dark:bg-slate-950">
+      <div class="overflow-x-auto max-w-full shadow-2xl rounded-sm">
+        <div id="print-export-area" class="a4-preview-sheet"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOCUMENT / IMAGE VIEWER LIGHTBOX MODAL -->
+  <div id="viewer-modal" class="fixed inset-0 z-[80] hidden bg-slate-950/85 backdrop-blur-xs flex flex-col">
+    <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between gap-2">
+      <span id="viewer-title" class="font-medium text-sm truncate">Attachment Preview</span>
+      <div class="flex items-center gap-2">
+        <a id="viewer-download-link" href="#" download class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-xs font-semibold flex items-center gap-1">
+          <i data-lucide="download" class="w-4 h-4"></i> ডাউনলোড
+        </a>
+        <button onclick="App.closeViewerModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+    <div id="viewer-body" class="flex-1 overflow-auto flex items-center justify-center p-4"></div>
+  </div>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div class="flex flex-1 min-h-screen pb-20 lg:pb-0">
+
+    <!-- DESKTOP SIDEBAR NAVIGATION -->
+    <aside class="hidden lg:flex lg:w-68 xl:w-72 flex-col bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 sticky top-0 h-screen shrink-0">
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-600 to-teal-800 text-white flex items-center justify-center shadow-md shrink-0">
+          <i data-lucide="notebook-pen" class="w-6 h-6"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 id="sidebar-app-name" class="font-bold text-lg text-slate-900 dark:text-white truncate">SMART NOTE BD</h1>
+          <p class="text-xs text-teal-600 dark:text-teal-400 font-medium truncate">All-in-One Digital Notebook</p>
+        </div>
+      </div>
+
+      <!-- Mini Profile Card in Sidebar -->
+      <div onclick="App.navigate('profile')" class="mx-4 mt-4 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/70 flex items-center gap-3 cursor-pointer hover:border-teal-500 transition">
+        <img id="sidebar-avatar" src="https://placehold.co/80x80/0f766e/ffffff?text=SN" alt="Profile" class="w-10 h-10 rounded-full object-cover border border-teal-500/40 shrink-0" />
+        <div class="min-w-0 flex-1">
+          <p id="sidebar-user-name" class="text-sm font-semibold truncate">ব্যবহারকারী</p>
+          <p id="sidebar-user-sub" class="text-xs text-slate-500 dark:text-slate-400 truncate">প্রোফাইল দেখুন</p>
+        </div>
+        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1" id="desktop-nav">
+        <button data-nav="home" onclick="App.navigate('home')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="home" class="w-5 h-5"></i>
+          <span data-i18n="nav_home">হোম ড্যাশবোর্ড</span>
+        </button>
+        <button data-nav="notes" onclick="App.navigate('notes')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="file-text" class="w-5 h-5"></i>
+          <span data-i18n="nav_notes">সকল নোট</span>
+          <span id="nav-notes-badge" class="ml-auto text-xs px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300 font-semibold">0</span>
+        </button>
+        <button data-nav="editor" onclick="App.createNewNote()" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="plus-circle" class="w-5 h-5"></i>
+          <span data-i18n="nav_new_note">নতুন নোট লিখুন</span>
+        </button>
+        <button data-nav="checklist" onclick="App.navigate('checklist')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="check-square" class="w-5 h-5"></i>
+          <span data-i18n="nav_checklist">চেকলিস্ট ও কাজ</span>
+        </button>
+        <button data-nav="vault" onclick="App.navigate('vault')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="folder-archive" class="w-5 h-5"></i>
+          <span data-i18n="nav_vault">ছবি ও ডকুমেন্ট</span>
+        </button>
+        <button data-nav="categories" onclick="App.navigate('categories')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="tags" class="w-5 h-5"></i>
+          <span data-i18n="nav_categories">বিভাগসমূহ</span>
+        </button>
+        <button data-nav="reports" onclick="App.navigate('reports')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+          <span data-i18n="nav_reports">রিপোর্ট ও রিসাইকেল বিন</span>
+        </button>
+        <button data-nav="settings" onclick="App.navigate('settings')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="settings" class="w-5 h-5"></i>
+          <span data-i18n="nav_settings">সেটিংস ও বাটন বিল্ডার</span>
+        </button>
+      </nav>
+
+      <!-- Theme & Quick Backup in Sidebar Footer -->
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <button onclick="App.toggleTheme()" class="flex-1 py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="sun-moon" class="w-4 h-4 text-teal-600"></i>
+          <span id="theme-label">ডার্ক/লাইট</span>
+        </button>
+        <button onclick="App.toggleLanguage()" class="py-2 px-3 rounded-xl bg-teal-50 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 text-xs font-bold border border-teal-200 dark:border-teal-800 transition">
+          <span id="lang-label">EN / বাংলা</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT COLUMN -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- TOP MOBILE & COMPACT HEADER -->
+      <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="lg:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-teal-600 to-teal-800 text-white flex items-center justify-center shadow-xs shrink-0">
+            <i data-lucide="notebook-pen" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h2 id="header-app-name" class="font-bold text-base sm:text-lg text-slate-900 dark:text-white truncate">SMART NOTE BD</h2>
+            <p id="header-live-clock" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">লোড হচ্ছে...</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="pwa-install-btn" onclick="App.installPWA()" class="hidden px-2.5 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-semibold items-center gap-1 shadow-xs">
+            <i data-lucide="download-cloud" class="w-3.5 h-3.5"></i>
+            <span>Install</span>
+          </button>
+          <button onclick="App.toggleLanguage()" class="lg:hidden px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-teal-700 dark:text-teal-300">
+            <span id="mobile-lang-label">BN/EN</span>
+          </button>
+          <button onclick="App.toggleTheme()" title="Theme" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
+            <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:inline text-amber-400"></i>
+          </button>
+          <button onclick="App.navigate('profile')" title="Profile" class="p-1 rounded-full border border-teal-500/40">
+            <img id="header-avatar" src="https://placehold.co/64x64/0f766e/ffffff?text=SN" alt="User" class="w-7 h-7 rounded-full object-cover" />
+          </button>
+          <button onclick="App.createNewNote()" class="px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span class="hidden sm:inline" data-i18n="btn_new_note">নতুন নোট</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- DYNAMIC VIEWS CONTAINER -->
+      <main class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-6">
+
+        <!-- ========================================================= -->
+        <!-- 1. HOME DASHBOARD VIEW                                    -->
+        <!-- ========================================================= -->
+        <section id="view-home" class="app-view space-y-6">
+
+          <!-- Bismillah Banner & Live Date/Time -->
+          <div class="rounded-3xl bg-gradient-to-br from-teal-700 via-teal-800 to-slate-900 text-white p-5 sm:p-7 shadow-lg relative overflow-hidden">
+            <div class="relative z-10 text-center space-y-2">
+              <p class="font-arabic text-2xl sm:text-4xl text-teal-200 tracking-wide leading-relaxed">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+              <p class="text-xs sm:text-sm text-teal-100/90 font-medium">বিসমিল্লাহির রাহমানির রাহিম — পরম করুণাময় ও অসীম দয়ালু আল্লাহর নামে শুরু করছি</p>
+              <div class="pt-2 flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-xs sm:text-sm">
+                <span id="home-bn-date" class="px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs font-medium"></span>
+                <span id="home-en-date" class="px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs font-medium"></span>
+                <span id="home-live-time" class="px-3 py-1 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30 font-bold"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Global Quick Search & Primary Actions -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <div class="md:col-span-7 relative">
+              <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="home-search-input" type="text" oninput="App.handleHomeSearch(this.value)" placeholder="নোট, শিরোনাম বা লেখা খুঁজুন..." class="w-full pl-11 pr-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none text-sm shadow-2xs" />
+            </div>
+            <div class="md:col-span-5 grid grid-cols-2 gap-2.5">
+              <button onclick="App.createNewNote()" class="py-3 px-4 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition">
+                <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+                <span data-i18n="quick_note">দ্রুত নোট</span>
+              </button>
+              <button onclick="App.navigate('checklist')" class="py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition">
+                <i data-lucide="list-checks" class="w-4 h-4"></i>
+                <span data-i18n="quick_todo">কাজের তালিকা</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Home Search Live Results Box -->
+          <div id="home-search-results" class="hidden bg-white dark:bg-slate-900 border border-teal-500/40 rounded-2xl p-4 shadow-md space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-sm text-teal-700 dark:text-teal-400">সার্চ ফলাফল</h3>
+              <button onclick="document.getElementById('home-search-input').value=''; App.handleHomeSearch('');" class="text-xs text-slate-500 hover:text-rose-500">বন্ধ করুন</button>
+            </div>
+            <div id="home-search-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+
+          <!-- Key Stats Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div onclick="App.navigate('notes')" class="cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 hover:border-teal-500 transition shadow-2xs">
+              <div class="flex items-center justify-between mb-2">
+                <span class="p-2 rounded-xl bg-teal-50 dark:bg-teal-900/40 text-teal-600 dark:text-teal-400"><i data-lucide="files" class="w-5 h-5"></i></span>
+                <span class="text-xs text-slate-400">মোট</span>
+              </div>
+              <p id="stat-total-notes" class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">0</p>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="stat_notes">মোট নোটের সংখ্যা</p>
+            </div>
+
+            <div onclick="App.navigate('vault')" class="cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 hover:border-amber-500 transition shadow-2xs">
+              <div class="flex items-center justify-between mb-2">
+                <span class="p-2 rounded-xl bg-amber-50 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400"><i data-lucide="image" class="w-5 h-5"></i></span>
+                <span class="text-xs text-slate-400">মিডিয়া ও ফাইল</span>
+              </div>
+              <p id="stat-total-media" class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">0</p>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="stat_media">সংরক্ষিত ছবি ও ডকুমেন্ট</p>
+            </div>
+
+            <div onclick="App.navigate('checklist')" class="cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 hover:border-indigo-500 transition shadow-2xs">
+              <div class="flex items-center justify-between mb-2">
+                <span class="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400"><i data-lucide="check-circle-2" class="w-5 h-5"></i></span>
+                <span class="text-xs text-slate-400">কাজ</span>
+              </div>
+              <p id="stat-pending-tasks" class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">0</p>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="stat_tasks">বাকি থাকা কাজ</p>
+            </div>
+
+            <div onclick="App.navigate('categories')" class="cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 hover:border-rose-500 transition shadow-2xs">
+              <div class="flex items-center justify-between mb-2">
+                <span class="p-2 rounded-xl bg-rose-50 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400"><i data-lucide="bookmark" class="w-5 h-5"></i></span>
+                <span class="text-xs text-slate-400">বিভাগ</span>
+              </div>
+              <p id="stat-total-categories" class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">0</p>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="stat_categories">নোটের বিভাগসমূহ</p>
+            </div>
+          </div>
+
+          <!-- Custom Shortcut Buttons Section (User-Built from Settings + Built-in Shortcuts) -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-bold text-base flex items-center gap-2">
+                <i data-lucide="zap" class="w-5 h-5 text-amber-500"></i>
+                <span data-i18n="shortcut_buttons">প্রয়োজনীয় শর্টকাট ও কাস্টম বাটন</span>
+              </h3>
+              <button onclick="App.navigate('settings')" class="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:underline flex items-center gap-1">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> বাটন তৈরি করুন
+              </button>
+            </div>
+            <div id="home-custom-buttons" class="flex flex-wrap gap-2.5"></div>
+          </div>
+
+          <!-- Pinned Notes & Important Notes -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Pinned Notes -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                  <i data-lucide="pin" class="w-4 h-4 text-teal-600"></i>
+                  <span data-i18n="pinned_notes">পিন করা নোট</span>
+                </h3>
+                <button onclick="App.filterNotesPreset('pinned')" class="text-xs text-teal-600 dark:text-teal-400 hover:underline">সব দেখুন</button>
+              </div>
+              <div id="home-pinned-list" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Important Notes -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                  <i data-lucide="star" class="w-4 h-4 text-amber-500"></i>
+                  <span data-i18n="important_notes">গুরুত্বপূর্ণ নোট</span>
+                </h3>
+                <button onclick="App.filterNotesPreset('important')" class="text-xs text-teal-600 dark:text-teal-400 hover:underline">সব দেখুন</button>
+              </div>
+              <div id="home-important-list" class="space-y-2.5"></div>
+            </div>
+          </div>
+
+          <!-- Latest Notes & Recent Tasks -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                  <i data-lucide="clock" class="w-4 h-4 text-indigo-600"></i>
+                  <span data-i18n="latest_notes">সর্বশেষ তৈরি করা নোট</span>
+                </h3>
+                <button onclick="App.navigate('notes')" class="text-xs text-teal-600 dark:text-teal-400 hover:underline">সকল নোট</button>
+              </div>
+              <div id="home-latest-notes" class="space-y-2.5"></div>
+            </div>
+
+            <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                  <i data-lucide="list-todo" class="w-4 h-4 text-rose-500"></i>
+                  <span data-i18n="recent_tasks">সাম্প্রতিক কাজের তালিকা</span>
+                </h3>
+                <button onclick="App.navigate('checklist')" class="text-xs text-teal-600 dark:text-teal-400 hover:underline">চেকলিস্ট</button>
+              </div>
+              <div id="home-recent-tasks" class="space-y-2"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 2. ALL NOTES & SEARCH/FILTER VIEW                         -->
+        <!-- ========================================================= -->
+        <section id="view-notes" class="app-view hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold" data-i18n="all_notes_title">সকল নোট ও অনুসন্ধান</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">শিরোনাম, লেখার ভেতর, বিভাগ বা তারিখ অনুযায়ী খুঁজুন</p>
+            </div>
+            <button onclick="App.createNewNote()" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold flex items-center gap-2 shadow-sm">
+              <i data-lucide="plus" class="w-4 h-4"></i> নতুন নোট তৈরি
+            </button>
+          </div>
+
+          <!-- Search & Filter Bar -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="relative sm:col-span-2">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="notes-search-query" type="text" oninput="App.renderNotesList()" placeholder="নোট খুঁজুন..." class="w-full pl-10 pr-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-teal-500" />
+              </div>
+
+              <select id="notes-search-scope" onchange="App.renderNotesList()" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+                <option value="all">সব জায়গায় খুঁজুন (শিরোনাম + লেখা)</option>
+                <option value="title">শুধু শিরোনাম দিয়ে সার্চ</option>
+                <option value="body">শুধু লেখার ভেতর থেকে সার্চ</option>
+              </select>
+
+              <select id="notes-filter-category" onchange="App.renderNotesList()" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+                <option value="all">সকল বিভাগ</option>
+              </select>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button data-nfilter="active" onclick="App.setNotesStatusFilter('active')" class="nfilter-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-600 text-white">সক্রিয় নোট</button>
+                <button data-nfilter="pinned" onclick="App.setNotesStatusFilter('pinned')" class="nfilter-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">পিন করা</button>
+                <button data-nfilter="important" onclick="App.setNotesStatusFilter('important')" class="nfilter-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">গুরুত্বপূর্ণ</button>
+                <button data-nfilter="archived" onclick="App.setNotesStatusFilter('archived')" class="nfilter-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">আর্কাইভ</button>
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="text-xs text-slate-500">তারিখ:</label>
+                <input id="notes-filter-date" type="date" onchange="App.renderNotesList()" class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none" />
+                <button onclick="document.getElementById('notes-filter-date').value=''; App.renderNotesList();" class="text-xs text-slate-500 hover:text-rose-500">রিসেট</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notes Grid -->
+          <div id="notes-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 3. ADVANCED NOTE EDITOR & ATTACHMENTS VIEW                -->
+        <!-- ========================================================= -->
+        <section id="view-editor" class="app-view hidden space-y-4">
+          <!-- Editor Top Action Bar -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2 sticky top-14 z-20 shadow-xs">
+            <div class="flex items-center gap-2">
+              <button onclick="App.navigate('notes')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700" title="Back">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+              </button>
+              <div>
+                <span id="editor-autosave-status" class="text-xs font-medium text-teal-600 dark:text-teal-400 flex items-center gap-1">
+                  <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> প্রস্তুত
+                </span>
+                <p id="editor-timestamps" class="text-[11px] text-slate-400"></p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <button id="editor-pin-btn" onclick="App.toggleEditorFlag('pinned')" title="পিন করুন" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i data-lucide="pin" class="w-4 h-4"></i>
+              </button>
+              <button id="editor-imp-btn" onclick="App.toggleEditorFlag('important')" title="গুরুত্বপূর্ণ" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i data-lucide="star" class="w-4 h-4"></i>
+              </button>
+              <button id="editor-arch-btn" onclick="App.toggleEditorFlag('archived')" title="আর্কাইভ" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i data-lucide="archive" class="w-4 h-4"></i>
+              </button>
+              <button onclick="App.duplicateCurrentNote()" title="নোট কপি করুন" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+              </button>
+              <button onclick="App.shareCurrentNote()" title="শেয়ার করুন" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i data-lucide="share-2" class="w-4 h-4"></i>
+              </button>
+              <button onclick="App.openNoteExportPreview()" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+                <i data-lucide="file-output" class="w-4 h-4"></i>
+                <span>PDF / JPG</span>
+              </button>
+              <button onclick="App.saveCurrentNote(true)" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>সেভ</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Title & Category Row -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
+            <input id="editor-title" type="text" oninput="App.triggerAutoSave()" placeholder="নোটের শিরোনাম লিখুন (বাংলা বা ইংরেজি)..." class="w-full text-xl sm:text-2xl font-bold bg-transparent border-b border-slate-200 dark:border-slate-800 pb-2 outline-none focus:border-teal-500" />
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-2">
+                <label class="text-xs font-semibold text-slate-500">বিভাগ:</label>
+                <select id="editor-category" onchange="App.triggerAutoSave()" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium outline-none"></select>
+              </div>
+              <!-- Quick Date & Time Insertion Strip -->
+              <div class="flex flex-wrap items-center gap-1.5 ml-auto">
+                <select id="editor-dt-lang" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs">
+                  <option value="bn">বাংলা তারিখ</option>
+                  <option value="en">English Date</option>
+                </select>
+                <select id="editor-dt-hour" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs">
+                  <option value="12">12h</option>
+                  <option value="24">24h</option>
+                </select>
+                <button type="button" onclick="App.insertQuickDateTime('date')" class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 text-xs font-semibold hover:bg-teal-100">+ তারিখ</button>
+                <button type="button" onclick="App.insertQuickDateTime('time')" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 text-xs font-semibold hover:bg-indigo-100">+ সময়</button>
+                <button type="button" onclick="App.insertQuickDateTime('both')" class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 text-xs font-semibold hover:bg-amber-100">+ তারিখ ও সময়</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rich Formatting Toolbar -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-2.5 flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="App.execCmd('undo')" title="Undo" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="undo-2" class="w-4 h-4"></i></button>
+            <button type="button" onclick="App.execCmd('redo')" title="Redo" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="redo-2" class="w-4 h-4"></i></button>
+            <span class="h-5 w-px bg-slate-200 dark:bg-slate-700 mx-0.5"></span>
+
+            <select onchange="App.execCmd('formatBlock', this.value)" class="px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+              <option value="P">সাধারণ লেখা</option>
+              <option value="H1">হেডিং ১ (বড়)</option>
+              <option value="H2">হেডিং ২ (মাঝারি)</option>
+              <option value="H3">হেডিং ৩ (ছোট)</option>
+            </select>
+
+            <select onchange="App.execCmd('fontName', this.value)" class="px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+              <option value="Hind Siliguri">Hind Siliguri (বাংলা)</option>
+              <option value="Noto Sans Bengali">Noto Sans Bengali</option>
+              <option value="Inter">Inter (English)</option>
+              <option value="Amiri">Amiri (Arabic)</option>
+            </select>
+
+            <select onchange="App.execCmd('fontSize', this.value)" class="px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+              <option value="3">সাইজ: স্বাভাবিক</option>
+              <option value="2">ছোট</option>
+              <option value="4">মাঝারি বড়</option>
+              <option value="5">বড়</option>
+              <option value="6">অনেক বড়</option>
+            </select>
+
+            <span class="h-5 w-px bg-slate-200 dark:bg-slate-700 mx-0.5"></span>
+            <button type="button" onclick="App.execCmd('bold')" title="Bold" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 font-bold"><i data-lucide="bold" class="w-4 h-4"></i></button>
+            <button type="button" onclick="App.execCmd('italic')" title="Italic" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="italic" class="w-4 h-4"></i></button>
+            <button type="button" onclick="App.execCmd('underline')" title="Underline" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="underline" class="w-4 h-4"></i></button>
+
+            <label title="লেখার রং" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1 cursor-pointer text-xs">
+              <i data-lucide="palette" class="w-4 h-4 text-rose-500"></i>
+              <input type="color" value="#0f766e" onchange="App.execCmd('foreColor', this.value)" class="w-5 h-5 border-0 bg-transparent cursor-pointer" />
+            </label>
+
+            <label title="হাইলাইট রং" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1 cursor-pointer text-xs">
+              <i data-lucide="highlighter" class="w-4 h-4 text-amber-500"></i>
+              <input type="color" value="#fef08a" onchange="App.execCmd('hiliteColor', this.value)" class="w-5 h-5 border-0 bg-transparent cursor-pointer" />
+            </label>
+
+            <span class="h-5 w-px bg-slate-200 dark:bg-slate-700 mx-0.5"></span>
+            <button type="button" onclick="App.execCmd('insertUnorderedList')" title="বুলেট লিস্ট" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="list" class="w-4 h-4"></i></button>
+            <button type="button" onclick="App.execCmd('insertOrderedList')" title="নম্বর লিস্ট" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="list-ordered" class="w-4 h-4"></i></button>
+            <button type="button" onclick="App.promptInsertTable()" title="টেবিল যুক্ত করুন" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1 text-xs font-medium">
+              <i data-lucide="table" class="w-4 h-4"></i> <span>টেবিল</span>
+            </button>
+            <button type="button" onclick="App.promptInsertLink()" title="লিংক যুক্ত করুন" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1 text-xs font-medium">
+              <i data-lucide="link" class="w-4 h-4"></i> <span>লিংক</span>
+            </button>
+          </div>
+
+          <!-- Writing Canvas -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-2xs">
+            <div id="note-editor-content" contenteditable="true" oninput="App.triggerAutoSave()" data-placeholder="এখানে আপনার নোট লিখুন... বাংলা বা ইংরেজিতে বিস্তারিত লিখুন, টেবিল বা তালিকা তৈরি করুন..." class="text-base sm:text-lg text-slate-800 dark:text-slate-100"></div>
+          </div>
+
+          <!-- IMAGE & DOCUMENT ATTACHMENTS PANEL -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-base flex items-center gap-2">
+                <i data-lucide="paperclip" class="w-5 h-5 text-teal-600"></i>
+                <span>ছবি ও ডকুমেন্ট সংযুক্তি</span>
+              </h3>
+              <div class="flex flex-wrap items-center gap-2">
+                <!-- Gallery Multi Image Input -->
+                <label class="px-3 py-2 rounded-xl bg-teal-50 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 text-xs font-semibold flex items-center gap-1.5 cursor-pointer hover:bg-teal-100">
+                  <i data-lucide="images" class="w-4 h-4"></i>
+                  <span>গ্যালারি থেকে ছবি</span>
+                  <input type="file" accept="image/*" multiple class="hidden" onchange="App.handleAttachImages(this.files)" />
+                </label>
+                <!-- Camera Capture Input -->
+                <label class="px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-semibold flex items-center gap-1.5 cursor-pointer hover:bg-indigo-100">
+                  <i data-lucide="camera" class="w-4 h-4"></i>
+                  <span>ক্যামেরা</span>
+                  <input type="file" accept="image/*" capture="environment" class="hidden" onchange="App.handleAttachImages(this.files)" />
+                </label>
+                <!-- PDF / Document Input -->
+                <label class="px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-semibold flex items-center gap-1.5 cursor-pointer hover:bg-amber-100">
+                  <i data-lucide="file-plus" class="w-4 h-4"></i>
+                  <span>PDF / ডকুমেন্ট</span>
+                  <input type="file" accept=".pdf,.doc,.docx,.txt,.xlsx,.xls,.csv,application/pdf" multiple class="hidden" onchange="App.handleAttachFiles(this.files)" />
+                </label>
+              </div>
+            </div>
+
+            <!-- Attached Images Grid with Resizer & Captions -->
+            <div id="editor-images-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+            <!-- Attached Documents List -->
+            <div id="editor-files-container" class="space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 4. CHECKLIST & TODO MANAGER VIEW                          -->
+        <!-- ========================================================= -->
+        <section id="view-checklist" class="app-view hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold">চেকলিস্ট ও কাজের তালিকা</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">বাজারের তালিকা, কেনাকাটা ও দৈনন্দিন কাজের অগ্রগতি ট্র্যাক করুন</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="App.openChecklistExportPreview()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+                <i data-lucide="printer" class="w-4 h-4"></i> প্রিন্ট / PDF
+              </button>
+              <button onclick="App.promptNewChecklist()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-4 h-4"></i> নতুন তালিকা
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Left: Checklists Selector -->
+            <div class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
+              <h3 class="font-bold text-sm text-slate-600 dark:text-slate-300">আপনার তালিকাসমূহ</h3>
+              <div id="checklist-lists-sidebar" class="space-y-2"></div>
+            </div>
+
+            <!-- Right: Active Checklist Items -->
+            <div class="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+              <div id="active-checklist-header" class="space-y-2"></div>
+
+              <!-- Progress Bar -->
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs font-semibold">
+                  <span>কাজের অগ্রগতি</span>
+                  <span id="checklist-progress-text">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div id="checklist-progress-bar" class="h-full bg-teal-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <!-- Add Task Input -->
+              <form onsubmit="App.addChecklistItem(event)" class="flex gap-2">
+                <input id="new-task-input" type="text" placeholder="নতুন কাজ বা বাজারের আইটেম লিখুন..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-teal-500" />
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shrink-0">যুক্ত করুন</button>
+              </form>
+
+              <!-- Filter Tabs -->
+              <div class="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
+                <button onclick="App.setChecklistFilter('all')" data-cfilter="all" class="cfilter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-teal-600 text-white">সব কাজ</button>
+                <button onclick="App.setChecklistFilter('pending')" data-cfilter="pending" class="cfilter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800">অসম্পন্ন কাজ</button>
+                <button onclick="App.setChecklistFilter('done')" data-cfilter="done" class="cfilter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800">সম্পন্ন কাজ</button>
+              </div>
+
+              <!-- Items List -->
+              <div id="checklist-items-container" class="space-y-2"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 5. MEDIA & DOCUMENT VAULT VIEW                            -->
+        <!-- ========================================================= -->
+        <section id="view-vault" class="app-view hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold">সংরক্ষিত ছবি ও ডকুমেন্ট ভল্ট</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">সব নোটের ছবি ও PDF ডকুমেন্ট আলাদাভাবে দেখুন ও ডাউনলোড করুন</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="App.setVaultTab('images')" data-vtab="images" class="vtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-600 text-white">ছবিসমূহ</button>
+              <button onclick="App.setVaultTab('docs')" data-vtab="docs" class="vtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-200 dark:bg-slate-800">PDF ও ডকুমেন্ট</button>
+            </div>
+          </div>
+          <div id="vault-content-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 6. CATEGORIES MANAGER VIEW                                -->
+        <!-- ========================================================= -->
+        <section id="view-categories" class="app-view hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold">নোটের বিভাগসমূহ</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">বিভাগ অনুযায়ী নোট দেখুন অথবা নতুন বিভাগ তৈরি করুন</p>
+            </div>
+            <button onclick="App.promptCategoryForm()" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold flex items-center gap-1.5">
+              <i data-lucide="folder-plus" class="w-4 h-4"></i> নতুন বিভাগ
+            </button>
+          </div>
+          <div id="categories-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 7. REPORTS, HISTORY & RECYCLE BIN VIEW                    -->
+        <!-- ========================================================= -->
+        <section id="view-reports" class="app-view hidden space-y-6">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold">রিপোর্ট, ইতিহাস ও রিসাইকেল বিন</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">দৈনিক, সাপ্তাহিক, মাসিক নোটের পরিসংখ্যান এবং ডিলিট করা নোট পুনরুদ্ধার</p>
+          </div>
+
+          <!-- Analytics Counters -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+              <p class="text-xs text-slate-500">আজকের নোট</p>
+              <p id="rep-daily" class="text-2xl font-bold text-teal-600 mt-1">0</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+              <p class="text-xs text-slate-500">সাপ্তাহিক নোট</p>
+              <p id="rep-weekly" class="text-2xl font-bold text-indigo-600 mt-1">0</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+              <p class="text-xs text-slate-500">মাসিক নোট</p>
+              <p id="rep-monthly" class="text-2xl font-bold text-amber-600 mt-1">0</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+              <p class="text-xs text-slate-500">সর্বমোট নোট</p>
+              <p id="rep-total" class="text-2xl font-bold text-slate-900 dark:text-white mt-1">0</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 col-span-2 sm:col-span-1">
+              <p class="text-xs text-slate-500">মোট ছবি ও ফাইল</p>
+              <p id="rep-files" class="text-2xl font-bold text-rose-600 mt-1">0</p>
+            </div>
+          </div>
+
+          <!-- Recently Edited History -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="font-bold text-base flex items-center gap-2">
+              <i data-lucide="history" class="w-5 h-5 text-teal-600"></i> সম্প্রতি সম্পাদিত নোটের ইতিহাস
+            </h3>
+            <div id="rep-recent-edited" class="space-y-2"></div>
+          </div>
+
+          <!-- Recycle Bin -->
+          <div class="bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/50 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-base text-rose-600 dark:text-rose-400 flex items-center gap-2">
+                <i data-lucide="trash-2" class="w-5 h-5"></i> রিসাইকেল বিন (ডিলিট করা নোট)
+              </h3>
+              <button onclick="App.emptyRecycleBin()" class="text-xs px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-900/30 text-rose-600 font-semibold hover:bg-rose-100">সব স্থায়ীভাবে মুছুন</button>
+            </div>
+            <div id="recycle-bin-list" class="space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 8. SETTINGS, CUSTOM BUTTON BUILDER & BACKUP VIEW          -->
+        <!-- ========================================================= -->
+        <section id="view-settings" class="app-view hidden space-y-6">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold">সেটিংস, কাস্টম বাটন বিল্ডার ও ব্যাকআপ</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">কোড পরিবর্তন ছাড়াই নতুন বাটন তৈরি করুন, থিম বদলান এবং সম্পূর্ণ ডেটা ব্যাকআপ নিন</p>
+          </div>
+
+          <!-- CUSTOM BUTTON BUILDER (No-Code Dynamic Action Buttons) -->
+          <div class="bg-white dark:bg-slate-900 border border-teal-500/40 rounded-2xl p-4 sm:p-6 space-y-4 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-lg text-teal-700 dark:text-teal-400 flex items-center gap-2">
+                  <i data-lucide="wand-2" class="w-5 h-5"></i> কাস্টম বাটন বিল্ডার (Custom Button Builder)
+                </h3>
+                <p class="text-xs text-slate-500">হোম পেজের জন্য নিজের পছন্দমতো শর্টকাট বাটন তৈরি, সাজানো ও সম্পাদনা করুন</p>
+              </div>
+              <button onclick="App.resetCustomButtonForm()" class="text-xs px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">+ নতুন ফর্ম রিসেট</button>
+            </div>
+
+            <form id="custom-btn-form" onsubmit="App.saveCustomButton(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+              <input type="hidden" id="cbtn-id" value="" />
+              <div>
+                <label class="block text-xs font-semibold mb-1">বাটনের নাম *</label>
+                <input id="cbtn-name" type="text" required placeholder="যেমন: বাজারের লিস্ট" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold mb-1">আইকন (ইমোজি বা চিহ্ন)</label>
+                <input id="cbtn-icon" type="text" value="📝" placeholder="📝 🛒 🕌 💼 🔗" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold mb-1">বাটনের রং</label>
+                <input id="cbtn-color" type="color" value="#0d9488" class="w-full h-9 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold mb-1">বাটনের ধরন</label>
+                <select id="cbtn-style" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+                  <option value="solid">Solid (রঙিন বাটন)</option>
+                  <option value="soft">Soft (হালকা ব্যাকগ্রাউন্ড)</option>
+                  <option value="outline">Outline (বর্ডার বাটন)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold mb-1">ক্লিক করলে কী হবে?</label>
+                <select id="cbtn-action" onchange="App.toggleCustomBtnTargetField()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+                  <option value="new_note">নতুন নোট তৈরি করবে</option>
+                  <option value="open_category">নির্দিষ্ট বিভাগ খুলবে</option>
+                  <option value="open_url">নির্দিষ্ট লিংক (URL) খুলবে</option>
+                  <option value="open_checklist">চেকলিস্ট ও কাজ খুলবে</option>
+                  <option value="open_vault">ছবি ও ডকুমেন্ট খুলবে</option>
+                </select>
+              </div>
+
+              <div id="cbtn-target-wrapper">
+                <label id="cbtn-target-label" class="block text-xs font-semibold mb-1">বিভাগ নির্বাচন (ঐচ্ছিক)</label>
+                <select id="cbtn-target-cat" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm outline-none"></select>
+                <input id="cbtn-target-url" type="url" placeholder="https://example.com" class="hidden w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
+              </div>
+
+              <div class="sm:col-span-2 lg:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-1">
+                <label class="flex items-center gap-2 text-xs sm:text-sm font-medium cursor-pointer">
+                  <input id="cbtn-show-home" type="checkbox" checked class="w-4 h-4 accent-teal-600 rounded" />
+                  <span>হোম পেজে দেখাবে</span>
+                </label>
+                <button type="submit" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-xs">বাটন সংরক্ষণ করুন</button>
+              </div>
+            </form>
+
+            <!-- Existing Custom Buttons List with Reorder, Edit, Delete -->
+            <div id="settings-custom-buttons-list" class="space-y-2"></div>
+          </div>
+
+          <!-- General App Settings -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
+            <h3 class="font-bold text-base flex items-center gap-2">
+              <i data-lucide="sliders" class="w-5 h-5 text-teal-600"></i> সাধারণ সেটিংস
+            </h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold mb-1">অ্যাপের নাম পরিবর্তন</label>
+                <input id="set-app-name" type="text" onchange="App.updateSetting('appName', this.value)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold mb-1">ভাষা (Language)</label>
+                <select id="set-language" onchange="App.updateSetting('language', this.value)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                  <option value="bn">বাংলা (Bengali)</option>
+                  <option value="en">English</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold mb-1">থিম মোড</label>
+                <select id="set-theme" onchange="App.updateSetting('theme', this.value)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                  <option value="light">Light Mode</option>
+                  <option value="dark">Dark Mode</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold mb-1">অ্যাপ ফন্ট সাইজ</label>
+                <select id="set-font-size" onchange="App.updateSetting('fontSize', this.value)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                  <option value="15px">ছোট (15px)</option>
+                  <option value="16px">স্বাভাবিক (16px)</option>
+                  <option value="18px">বড় (18px)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold mb-1">নোটের ডিফল্ট ফন্ট</label>
+                <select id="set-default-font" onchange="App.updateSetting('defaultFont', this.value)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                  <option value="Hind Siliguri">Hind Siliguri</option>
+                  <option value="Noto Sans Bengali">Noto Sans Bengali</option>
+                  <option value="Inter">Inter</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold mb-1">নোটের ডিফল্ট বিভাগ</label>
+                <select id="set-default-cat" onchange="App.updateSetting('defaultCategory', this.value)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></select>
+              </div>
+            </div>
+
+            <div class="pt-2 flex items-center justify-between border-t border-slate-200 dark:border-slate-800">
+              <div>
+                <p class="text-sm font-semibold">নোট অটো সেভ (Auto-Save)</p>
+                <p class="text-xs text-slate-500">লেখার সাথে সাথে স্বয়ংক্রিয়ভাবে IndexedDB-তে সংরক্ষণ হবে</p>
+              </div>
+              <input id="set-autosave" type="checkbox" checked onchange="App.updateSetting('autoSave', this.checked)" class="w-5 h-5 accent-teal-600 rounded cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- BACKUP, RESTORE & DATA MANAGEMENT -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
+            <h3 class="font-bold text-base flex items-center gap-2">
+              <i data-lucide="database-backup" class="w-5 h-5 text-indigo-600"></i> ব্যাকআপ ও পুনরুদ্ধার (JSON Backup & Restore)
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">আপনার সব নোট, ছবি, ডকুমেন্ট, চেকলিস্ট, কাস্টম বাটন ও সেটিংস একটি JSON ফাইলে সংরক্ষণ করুন এবং যেকোনো সময় পুনরুদ্ধার করুন।</p>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="App.exportFullBackupJSON()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold flex items-center gap-2">
+                <i data-lucide="download" class="w-4 h-4"></i> সম্পূর্ণ ব্যাকআপ ডাউনলোড (.JSON)
+              </button>
+              <label class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold flex items-center gap-2 cursor-pointer">
+                <i data-lucide="upload" class="w-4 h-4"></i> ব্যাকআপ থেকে Restore (.JSON)
+                <input type="file" accept=".json,application/json" class="hidden" onchange="App.importFullBackupJSON(this.files[0])" />
+              </label>
+              <button onclick="App.exportAllNotesBundle()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-semibold flex items-center gap-2">
+                <i data-lucide="file-archive" class="w-4 h-4"></i> সব নোট একসঙ্গে ডাউনলোড (.TXT)
+              </button>
+              <button onclick="App.factoryResetData()" class="px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-900/30 text-rose-600 hover:bg-rose-100 text-sm font-semibold flex items-center gap-2 ml-auto">
+                <i data-lucide="alert-triangle" class="w-4 h-4"></i> সব ডেটা মুছে ফেলুন
+              </button>
+            </div>
+          </div>
+
+          <!-- About & Android Play Store / PWA Readiness Card -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 space-y-2">
+            <h3 class="font-bold text-base flex items-center gap-2">
+              <i data-lucide="smartphone" class="w-5 h-5 text-teal-600"></i> অ্যাপ সম্পর্কে ও Android / PWA তথ্য
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              <strong>Smart Note BD</strong> সম্পূর্ণ অফলাইন-সক্ষম IndexedDB স্টোরেজ, PWA Manifest এবং Service Worker সমর্থিত। এটি ব্রাউজার থেকে সরাসরি হোম স্ক্রিনে ইনস্টল করা যায় এবং ভবিষ্যতে Capacitor বা Android WebView-এর মাধ্যমে Google Play Store-এর জন্য APK/AAB প্যাকেজে রূপান্তর করার উপযোগী করে তৈরি।
+            </p>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 9. USER PROFILE VIEW                                      -->
+        <!-- ========================================================= -->
+        <section id="view-profile" class="app-view hidden space-y-4">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-7 max-w-2xl mx-auto space-y-5">
+            <div class="flex flex-col sm:flex-row items-center gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+              <div class="relative">
+                <img id="profile-photo-preview" src="https://placehold.co/120x120/0f766e/ffffff?text=User" alt="Profile Photo" class="w-24 h-24 rounded-full object-cover border-4 border-teal-500/30 shadow-md" />
+                <label class="absolute bottom-0 right-0 p-2 rounded-full bg-teal-600 text-white cursor-pointer shadow-md hover:bg-teal-700">
+                  <i data-lucide="camera" class="w-4 h-4"></i>
+                  <input type="file" accept="image/*" class="hidden" onchange="App.updateProfilePhoto(this.files[0])" />
+                </label>
+              </div>
+              <div class="text-center sm:text-left">
+                <h2 class="text-xl font-bold" id="profile-display-name">ব্যবহারকারীর প্রোফাইল</h2>
+                <p class="text-xs sm:text-sm text-slate-500">ব্যক্তিগত তথ্য ও প্রোফাইল ছবি সংরক্ষণ করুন</p>
+              </div>
+            </div>
+
+            <form onsubmit="App.saveProfile(event)" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold mb-1">আপনার নাম</label>
+                  <input id="prof-name" type="text" placeholder="আপনার পূর্ণ নাম" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1">মোবাইল নম্বর</label>
+                  <input id="prof-phone" type="tel" placeholder="01XXXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">ইমেইল ঠিকানা</label>
+                <input id="prof-email" type="email" placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">ব্যক্তিগত পরিচিতি (Bio)</label>
+                <textarea id="prof-bio" rows="3" placeholder="আপনার সম্পর্কে সংক্ষেপে লিখুন..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none"></textarea>
+              </div>
+              <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-sm">প্রোফাইল সংরক্ষণ করুন</button>
+            </form>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- MANDATORY DEVELOPER FOOTER -->
+      <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-4 px-4 text-center text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+        <p class="font-medium">Developed with care by <span class="text-teal-700 dark:text-teal-400 font-semibold">Salman Farshi</span></p>
+        <p class="mt-0.5">Website: <a href="https://salmanfarshi1630.github.io/" target="_blank" rel="noopener noreferrer" class="text-teal-600 dark:text-teal-400 underline hover:text-teal-800">https://salmanfarshi1630.github.io/</a></p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-5 py-1.5 px-1">
+    <button data-nav="home" onclick="App.navigate('home')" class="mnav-btn flex flex-col items-center justify-center py-1 text-[11px] font-medium text-teal-600">
+      <i data-lucide="home" class="w-5 h-5 mb-0.5"></i>
+      <span>হোম</span>
+    </button>
+    <button data-nav="notes" onclick="App.navigate('notes')" class="mnav-btn flex flex-col items-center justify-center py-1 text-[11px] font-medium text-slate-500">
+      <i data-lucide="file-text" class="w-5 h-5 mb-0.5"></i>
+      <span>নোট</span>
+    </button>
+    <button data-nav="checklist" onclick="App.navigate('checklist')" class="mnav-btn flex flex-col items-center justify-center py-1 text-[11px] font-medium text-slate-500">
+      <i data-lucide="check-square" class="w-5 h-5 mb-0.5"></i>
+      <span>তালিকা</span>
+    </button>
+    <button data-nav="vault" onclick="App.navigate('vault')" class="mnav-btn flex flex-col items-center justify-center py-1 text-[11px] font-medium text-slate-500">
+      <i data-lucide="folder-archive" class="w-5 h-5 mb-0.5"></i>
+      <span>ফাইল</span>
+    </button>
+    <button data-nav="settings" onclick="App.navigate('settings')" class="mnav-btn flex flex-col items-center justify-center py-1 text-[11px] font-medium text-slate-500">
+      <i data-lucide="settings" class="w-5 h-5 mb-0.5"></i>
+      <span>সেটিংস</span>
+    </button>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT ENGINE (IndexedDB, PWA, Export, UI Controller) -->
+  <!-- ===================================================================== -->
+  <script>
+    'use strict';
+
+    /**
+     * IndexedDB Wrapper for Smart Note BD
+     * Stores: notes, categories, checklists, customButtons, meta (profile & settings)
+     */
+    const DB = {
+      name: 'SmartNoteBD_Database',
+      version: 1,
+      db: null,
+
+      async init() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(this.name, this.version);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('notes')) {
+              db.createObjectStore('notes', { keyPath: 'id' });
+            }
+            if (!db.objectStoreNames.contains('categories')) {
+              db.createObjectStore('categories', { keyPath: 'id' });
+            }
+            if (!db.objectStoreNames.contains('checklists')) {
+              db.createObjectStore('checklists', { keyPath: 'id' });
+            }
+            if (!db.objectStoreNames.contains('customButtons')) {
+              db.createObjectStore('customButtons', { keyPath: 'id' });
+            }
+            if (!db.objectStoreNames.contains('meta')) {
+              db.createObjectStore('meta', { keyPath: 'key' });
+            }
+          };
+          req.onsuccess = (e) => {
+            this.db = e.target.result;
+            resolve(this.db);
+          };
+          req.onerror = (e) => reject(e.target.error);
+        });
+      },
+
+      async getAll(storeName) {
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction(storeName, 'readonly');
+          const store = tx.objectStore(storeName);
+          const req = store.getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      },
+
+      async get(storeName, key) {
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction(storeName, 'readonly');
+          const store = tx.objectStore(storeName);
+          const req = store.get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      },
+
+      async put(storeName, item) {
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction(storeName, 'readwrite');
+          const store = tx.objectStore(storeName);
+          const req = store.put(item);
+          req.onsuccess = () => resolve(item);
+          req.onerror = () => reject(req.error);
+        });
+      },
+
+      async delete(storeName, key) {
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction(storeName, 'readwrite');
+          const store = tx.objectStore(storeName);
+          const req = store.delete(key);
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      },
+
+      async clearStore(storeName) {
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction(storeName, 'readwrite');
+          const store = tx.objectStore(storeName);
+          const req = store.clear();
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      }
+    };
+
+    /**
+     * Default Seed Categories (Zero Demo Notes - only structural categories)
+     */
+    const DEFAULT_CATEGORIES = [
+      { id: 'cat_personal', name: 'ব্যক্তিগত নোট', icon: '👤', color: '#0d9488' },
+      { id: 'cat_study', name: 'পড়াশোনার নোট', icon: '📚', color: '#2563eb' },
+      { id: 'cat_bazar', name: 'বাজারের তালিকা', icon: '🛒', color: '#16a34a' },
+      { id: 'cat_party', name: 'বন্ধুদের সঙ্গে পার্টির তালিকা', icon: '🎉', color: '#db2777' },
+      { id: 'cat_office', name: 'অফিসের কাজ', icon: '💼', color: '#4f46e5' },
+      { id: 'cat_meeting', name: 'মিটিং নোট', icon: '🤝', color: '#7c3aed' },
+      { id: 'cat_important', name: 'গুরুত্বপূর্ণ তথ্য', icon: '⭐', color: '#d97706' },
+      { id: 'cat_islamic', name: 'ইসলামিক নোট', icon: '🕌', color: '#059669' },
+      { id: 'cat_accounts', name: 'হিসাব-নিকাশ', icon: '💰', color: '#ca8a04' },
+      { id: 'cat_contacts', name: 'ঠিকানা ও ফোন নম্বর', icon: '📞', color: '#0284c7' },
+      { id: 'cat_travel', name: 'ভ্রমণের পরিকল্পনা', icon: '✈️', color: '#0891b2' },
+      { id: 'cat_daily', name: 'দৈনন্দিন কাজের তালিকা', icon: '✅', color: '#65a30d' },
+      { id: 'cat_other', name: 'অন্যান্য', icon: '📌', color: '#64748b' }
+    ];
+
+    /**
+     * Main Application Controller
+     */
+    const App = {
+      state: {
+        currentView: 'home',
+        notes: [], // zero demo data on first launch
+        categories: [],
+        checklists: [],
+        customButtons: [],
+        settings: {
+          appName: 'SMART NOTE BD',
+          language: 'bn',
+          theme: 'light',
+          fontSize: '16px',
+          defaultFont: 'Hind Siliguri',
+          defaultCategory: 'cat_personal',
+          autoSave: true
+        },
+        profile: {
+          name: '',
+          phone: '',
+          email: '',
+          bio: '',
+          photo: ''
+        },
+        activeNote: null,
+        notesStatusFilter: 'active',
+        activeChecklistId: null,
+        checklistFilter: 'all',
+        vaultTab: 'images',
+        autoSaveTimer: null,
+        deferredPrompt: null,
+        exportTitle: 'Smart_Note_BD'
+      },
+
+      async init() {
+        try {
+          await DB.init();
+          await this.loadAllData();
+          this.applySettingsToUI();
+          this.setupPWA();
+          this.startLiveClock();
+          this.navigate('home');
+          lucide.createIcons();
+        } catch (err) {
+          console.error('Initialization Error:', err);
+          this.toast('ডেটাবেস লোড করতে সমস্যা হয়েছে', 'error');
+        } finally {
+          setTimeout(() => {
+            const splash = document.getElementById('splash-screen');
+            if (splash) {
+              splash.style.opacity = '0';
+              splash.style.visibility = 'hidden';
+            }
+          }, 450);
+        }
+      },
+
+      async loadAllData() {
+        // Categories
+        let cats = await DB.getAll('categories');
+        if (!cats || cats.length === 0) {
+          for (const c of DEFAULT_CATEGORIES) {
+            await DB.put('categories', c);
+          }
+          cats = [...DEFAULT_CATEGORIES];
+        }
+        this.state.categories = cats;
+
+        // Notes (starts completely empty until user creates real notes)
+        this.state.notes = await DB.getAll('notes');
+
+        // Checklists
+        this.state.checklists = await DB.getAll('checklists');
+        if (this.state.checklists.length > 0 && !this.state.activeChecklistId) {
+          this.state.activeChecklistId = this.state.checklists[0].id;
+        }
+
+        // Custom Buttons
+        const btns = await DB.getAll('customButtons');
+        this.state.customButtons = btns.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+        // Settings & Profile
+        const savedSettings = await DB.get('meta', 'settings');
+        if (savedSettings && savedSettings.value) {
+          this.state.settings = { ...this.state.settings, ...savedSettings.value };
+        }
+        const savedProfile = await DB.get('meta', 'profile');
+        if (savedProfile && savedProfile.value) {
+          this.state.profile = { ...this.state.profile, ...savedProfile.value };
+        }
+      },
+
+      /* ---------------------------------------------------------
+         PWA & OFFLINE SERVICE WORKER REGISTRATION
+      --------------------------------------------------------- */
+      setupPWA() {
+        try {
+          const manifestObj = {
+            name: this.state.settings.appName || 'SMART NOTE BD',
+            short_name: 'SmartNoteBD',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#0f766e',
+            theme_color: '#0f766e',
+            description: 'All-in-One Personal Digital Notebook',
+            icons: [
+              {
+                src: 'https://placehold.co/192x192/0f766e/ffffff?text=SN',
+                sizes: '192x192',
+                type: 'image/png'
+              },
+              {
+                src: 'https://placehold.co/512x512/0f766e/ffffff?text=SN',
+                sizes: '512x512',
+                type: 'image/png'
+              }
+            ]
+          };
+          const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          const manifestURL = URL.createObjectURL(manifestBlob);
+          const link = document.createElement('link');
+          link.rel = 'manifest';
+          link.href = manifestURL;
+          document.head.appendChild(link);
+
+          window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            this.state.deferredPrompt = e;
+            const installBtn = document.getElementById('pwa-install-btn');
+            if (installBtn) {
+              installBtn.classList.remove('hidden');
+              installBtn.classList.add('flex');
+            }
+          });
+        } catch (e) {
+          console.warn('PWA manifest setup skipped:', e);
+        }
+      },
+
+      async installPWA() {
+        if (!this.state.deferredPrompt) return;
+        this.state.deferredPrompt.prompt();
+        const { outcome } = await this.state.deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          this.toast('অ্যাপ ইনস্টল সম্পন্ন হচ্ছে!');
+        }
+        this.state.deferredPrompt = null;
+        document.getElementById('pwa-install-btn').classList.add('hidden');
+      },
+
+      /* ---------------------------------------------------------
+         LIVE BENGALI & ENGLISH DATE/TIME ENGINE
+      --------------------------------------------------------- */
+      startLiveClock() {
+        const update = () => {
+          const now = new Date();
+          const bnDate = now.toLocaleDateString('bn-BD', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+          });
+          const enDate = now.toLocaleDateString('en-US', {
+            weekday: 'short',
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+          });
+          const bnTime = now.toLocaleTimeString('bn-BD', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true
+          });
+
+          const elHeader = document.getElementById('header-live-clock');
+          const elBn = document.getElementById('home-bn-date');
+          const elEn = document.getElementById('home-en-date');
+          const elTime = document.getElementById('home-live-time');
+
+          if (elHeader) elHeader.textContent = `${bnDate} • ${bnTime}`;
+          if (elBn) elBn.textContent = `📅 ${bnDate}`;
+          if (elEn) elEn.textContent = `🗓️ ${enDate}`;
+          if (elTime) elTime.textContent = `⏰ ${bnTime}`;
+        };
+        update();
+        setInterval(update, 1000);
+      },
+
+      formatTimestamp(isoStr, lang = 'bn', hour12 = true) {
+        if (!isoStr) return '';
+        const d = new Date(isoStr);
+        const locale = lang === 'bn' ? 'bn-BD' : 'en-US';
+        return d.toLocaleString(locale, {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12
+        });
+      },
+
+      /* ---------------------------------------------------------
+         NAVIGATION & VIEW RENDERING
+      --------------------------------------------------------- */
+      navigate(viewName) {
+        this.state.currentView = viewName;
+        document.querySelectorAll('.app-view').forEach((v) => v.classList.add('hidden'));
+        const target = document.getElementById(`view-${viewName}`);
+        if (target) target.classList.remove('hidden');
+
+        // Highlight active nav items
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          const active = btn.dataset.nav === viewName;
+          btn.classList.toggle('bg-teal-600', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('shadow-xs', active);
+          btn.classList.toggle('text-slate-600', !active);
+          btn.classList.toggle('dark:text-slate-300', !active);
+        });
+        document.querySelectorAll('.mnav-btn').forEach((btn) => {
+          const active = btn.dataset.nav === viewName;
+          btn.classList.toggle('text-teal-600', active);
+          btn.classList.toggle('dark:text-teal-400', active);
+          btn.classList.toggle('text-slate-500', !active);
+        });
+
+        this.populateCategorySelects();
+
+        if (viewName === 'home') this.renderHome();
+        if (viewName === 'notes') this.renderNotesList();
+        if (viewName === 'checklist') this.renderChecklistView();
+        if (viewName === 'vault') this.renderVaultView();
+        if (viewName === 'categories') this.renderCategoriesView();
+        if (viewName === 'reports') this.renderReportsView();
+        if (viewName === 'settings') this.renderSettingsView();
+        if (viewName === 'profile') this.renderProfileView();
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        lucide.createIcons();
+      },
+
+      /* ---------------------------------------------------------
+         1. HOME DASHBOARD RENDERER
+      --------------------------------------------------------- */
+      renderHome() {
+        const activeNotes = this.state.notes.filter((n) => !n.deleted);
+        const totalImages = activeNotes.reduce((acc, n) => acc + (n.images?.length || 0), 0);
+        const totalDocs = activeNotes.reduce((acc, n) => acc + (n.files?.length || 0), 0);
+        const pendingTasks = this.state.checklists.reduce(
+          (acc, list) => acc + (list.items || []).filter((i) => !i.done).length,
+          0
+        );
+
+        document.getElementById('stat-total-notes').textContent = activeNotes.length;
+        document.getElementById('stat-total-media').textContent = totalImages + totalDocs;
+        document.getElementById('stat-pending-tasks').textContent = pendingTasks;
+        document.getElementById('stat-total-categories').textContent = this.state.categories.length;
+        document.getElementById('nav-notes-badge').textContent = activeNotes.length;
+
+        // Custom Shortcut Buttons on Home
+        const btnWrap = document.getElementById('home-custom-buttons');
+        const visibleCustomBtns = this.state.customButtons.filter((b) => b.showOnHome);
+        let btnHTML = `
+          <button onclick="App.createNewNote()" class="px-3.5 py-2 rounded-xl bg-teal-50 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 text-xs sm:text-sm font-semibold flex items-center gap-1.5 hover:bg-teal-100 transition">
+            <span>✍️</span> <span>নতুন নোট</span>
+          </button>
+          <button onclick="App.navigate('vault')" class="px-3.5 py-2 rounded-xl bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs sm:text-sm font-semibold flex items-center gap-1.5 hover:bg-amber-100 transition">
+            <span>🖼️</span> <span>ছবি ও PDF</span>
+          </button>
+          <button onclick="App.navigate('reports')" class="px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs sm:text-sm font-semibold flex items-center gap-1.5 hover:bg-rose-100 transition">
+            <span>🗑️</span> <span>রিসাইকেল বিন</span>
+          </button>
+        `;
+
+        visibleCustomBtns.forEach((b) => {
+          let styleAttr = '';
+          if (b.style === 'solid') {
+            styleAttr = `background-color: ${b.color}; color: #ffffff; border: 1px solid ${b.color};`;
+          } else if (b.style === 'outline') {
+            styleAttr = `background-color: transparent; color: ${b.color}; border: 1.5px solid ${b.color};`;
+          } else {
+            styleAttr = `background-color: ${b.color}18; color: ${b.color}; border: 1px solid ${b.color}40;`;
+          }
+          btnHTML += `
+            <button onclick="App.executeCustomButton('${b.id}')" style="${styleAttr}" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-2xs hover:opacity-90 transition">
+              <span>${this.escapeHTML(b.icon || '⚡')}</span>
+              <span>${this.escapeHTML(b.name)}</span>
+            </button>
+          `;
+        });
+        btnWrap.innerHTML = btnHTML;
+
+        // Pinned Notes
+        const pinned = activeNotes.filter((n) => n.pinned && !n.archived).slice(0, 4);
+        this.renderMiniNoteCards('home-pinned-list', pinned, 'কোনো পিন করা নোট নেই। নোট এডিটর থেকে পিন করুন।');
+
+        // Important Notes
+        const important = activeNotes.filter((n) => n.important && !n.archived).slice(0, 4);
+        this.renderMiniNoteCards('home-important-list', important, 'কোনো গুরুত্বপূর্ণ নোট চিহ্নিত করা নেই।');
+
+        // Latest Notes
+        const latest = [...activeNotes]
+          .filter((n) => !n.archived)
+          .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))
+          .slice(0, 5);
+        this.renderMiniNoteCards('home-latest-notes', latest, 'এখনো কোনো নোট তৈরি করা হয়নি। "নতুন নোট" বাটনে ক্লিক করে শুরু করুন।');
+
+        // Recent Tasks
+        const tasksEl = document.getElementById('home-recent-tasks');
+        const allTasks = [];
+        this.state.checklists.forEach((cl) => {
+          (cl.items || []).forEach((item) => {
+            allTasks.push({ ...item, listId: cl.id, listTitle: cl.title });
+          });
+        });
+        if (allTasks.length === 0) {
+          tasksEl.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">কোনো কাজের তালিকা নেই। চেকলিস্ট থেকে নতুন কাজ যুক্ত করুন।</p>`;
+        } else {
+          tasksEl.innerHTML = allTasks.slice(0, 6).map((t) => `
+            <div onclick="App.toggleHomeTask('${t.listId}', '${t.id}')" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5 cursor-pointer transition">
+              <input type="checkbox" ${t.done ? 'checked' : ''} class="w-4 h-4 accent-teal-600 rounded pointer-events-none" />
+              <div class="min-w-0 flex-1">
+                <p class="text-xs sm:text-sm font-medium truncate ${t.done ? 'line-through text-slate-400' : ''}">${this.escapeHTML(t.text)}</p>
+                <p class="text-[10px] text-slate-400 truncate">${this.escapeHTML(t.listTitle)}</p>
+              </div>
+            </div>
+          `).join('');
+        }
+      },
+
+      renderMiniNoteCards(containerId, list, emptyMsg) {
+        const el = document.getElementById(containerId);
+        if (!list.length) {
+          el.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">${emptyMsg}</p>`;
+          return;
+        }
+        el.innerHTML = list.map((n) => {
+          const cat = this.getCategoryById(n.categoryId);
+          const snippet = this.stripHTML(n.content).slice(0, 75) || 'কোনো লেখা নেই...';
+          return `
+            <div onclick="App.openNoteEditor('${n.id}')" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-teal-50/60 dark:hover:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 cursor-pointer transition">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="font-semibold text-sm truncate">${this.escapeHTML(n.title || 'শিরোনামহীন নোট')}</h4>
+                <span class="text-[11px] px-2 py-0.5 rounded-full shrink-0" style="background:${cat.color}18; color:${cat.color}">${cat.icon} ${this.escapeHTML(cat.name)}</span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-1">${this.escapeHTML(snippet)}</p>
+              <p class="text-[10px] text-slate-400 mt-1">${this.formatTimestamp(n.updatedAt)}</p>
+            </div>
+          `;
+        }).join('');
+      },
+
+      handleHomeSearch(q) {
+        const box = document.getElementById('home-search-results');
+        const listEl = document.getElementById('home-search-list');
+        const query = q.trim().toLowerCase();
+        if (!query) {
+          box.classList.add('hidden');
+          return;
+        }
+        box.classList.remove('hidden');
+        const matches = this.state.notes.filter((n) => {
+          if (n.deleted) return false;
+          const t = (n.title || '').toLowerCase();
+          const b = this.stripHTML(n.content || '').toLowerCase();
+          return t.includes(query) || b.includes(query);
+        });
+        if (!matches.length) {
+          listEl.innerHTML = `<p class="text-xs text-slate-400 col-span-2">কোনো নোট পাওয়া যায়নি।</p>`;
+          return;
+        }
+        listEl.innerHTML = matches.map((n) => `
+          <div onclick="App.openNoteEditor('${n.id}')" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-teal-500">
+            <p class="font-bold text-sm truncate">${this.escapeHTML(n.title || 'শিরোনামহীন নোট')}</p>
+            <p class="text-xs text-slate-500 truncate mt-0.5">${this.escapeHTML(this.stripHTML(n.content).slice(0, 80))}</p>
+          </div>
+        `).join('');
+      },
+
+      /* ---------------------------------------------------------
+         2. NOTES LIST & FILTERING
+      --------------------------------------------------------- */
+      setNotesStatusFilter(status) {
+        this.state.notesStatusFilter = status;
+        document.querySelectorAll('.nfilter-chip').forEach((chip) => {
+          const active = chip.dataset.nfilter === status;
+          chip.classList.toggle('bg-teal-600', active);
+          chip.classList.toggle('text-white', active);
+          chip.classList.toggle('bg-slate-100', !active);
+          chip.classList.toggle('dark:bg-slate-800', !active);
+        });
+        this.renderNotesList();
+      },
+
+      filterNotesPreset(preset) {
+        this.navigate('notes');
+        this.setNotesStatusFilter(preset);
+      },
+
+      filterNotesByCategory(catId) {
+        this.navigate('notes');
+        this.setNotesStatusFilter('active');
+        const sel = document.getElementById('notes-filter-category');
+        if (sel) sel.value = catId;
+        this.renderNotesList();
+      },
+
+      renderNotesList() {
+        const grid = document.getElementById('notes-grid');
+        const query = (document.getElementById('notes-search-query')?.value || '').trim().toLowerCase();
+        const scope = document.getElementById('notes-search-scope')?.value || 'all';
+        const catFilter = document.getElementById('notes-filter-category')?.value || 'all';
+        const dateFilter = document.getElementById('notes-filter-date')?.value || '';
+        const status = this.state.notesStatusFilter;
+
+        let filtered = this.state.notes.filter((n) => {
+          if (n.deleted) return false;
+          if (status === 'active' && n.archived) return false;
+          if (status === 'archived' && !n.archived) return false;
+          if (status === 'pinned' && (!n.pinned || n.archived)) return false;
+          if (status === 'important' && (!n.important || n.archived)) return false;
+
+          if (catFilter !== 'all' && n.categoryId !== catFilter) return false;
+
+          if (dateFilter) {
+            const noteDate = new Date(n.createdAt).toISOString().slice(0, 10);
+            if (noteDate !== dateFilter) return false;
+          }
+
+          if (query) {
+            const titleText = (n.title || '').toLowerCase();
+            const bodyText = this.stripHTML(n.content || '').toLowerCase();
+            if (scope === 'title') return titleText.includes(query);
+            if (scope === 'body') return bodyText.includes(query);
+            return titleText.includes(query) || bodyText.includes(query);
+          }
+          return true;
+        });
+
+        filtered.sort((a, b) => {
+          if (a.pinned !== b.pinned) return b.pinned ? 1 : -1;
+          return new Date(b.updatedAt) - new Date(a.updatedAt);
+        });
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="col-span-full bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-10 text-center space-y-3">
+              <div class="w-14 h-14 rounded-2xl bg-teal-50 dark:bg-teal-900/40 text-teal-600 mx-auto flex items-center justify-center">
+                <i data-lucide="notebook-pen" class="w-7 h-7"></i>
+              </div>
+              <h3 class="font-bold text-base">কোনো নোট পাওয়া যায়নি</h3>
+              <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">আপনার ব্যক্তিগত লেখা, বাজারের তালিকা, হিসাব বা ছবি সংরক্ষণ করতে নতুন নোট তৈরি করুন।</p>
+              <button onclick="App.createNewNote()" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-semibold">+ নতুন নোট লিখুন</button>
+            </div>
+          `;
+          lucide.createIcons();
+          return;
+        }
+
+        grid.innerHTML = filtered.map((n) => {
+          const cat = this.getCategoryById(n.categoryId);
+          const snippet = this.stripHTML(n.content).slice(0, 130) || 'কোনো লেখা নেই...';
+          const imgCount = n.images?.length || 0;
+          const docCount = n.files?.length || 0;
+          const thumb = imgCount > 0 ? n.images[0].dataUrl : null;
+
+          return `
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden flex flex-col justify-between hover:border-teal-500 transition shadow-2xs">
+              <div onclick="App.openNoteEditor('${n.id}')" class="p-4 cursor-pointer space-y-2.5 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full" style="background:${cat.color}18; color:${cat.color}">
+                    ${cat.icon} ${this.escapeHTML(cat.name)}
+                  </span>
+                  <div class="flex items-center gap-1 text-xs">
+                    ${n.pinned ? '<span title="পিন করা" class="text-teal-600">📌</span>' : ''}
+                    ${n.important ? '<span title="গুরুত্বপূর্ণ" class="text-amber-500">⭐</span>' : ''}
+                  </div>
+                </div>
+
+                <h3 class="font-bold text-base text-slate-900 dark:text-white line-clamp-1">${this.escapeHTML(n.title || 'শিরোনামহীন নোট')}</h3>
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 line-clamp-3 leading-relaxed">${this.escapeHTML(snippet)}</p>
+
+                ${thumb ? `<img src="${thumb}" alt="Attachment" class="w-full h-28 object-cover rounded-xl border border-slate-200 dark:border-slate-700 mt-2" />` : ''}
+              </div>
+
+              <div class="px-4 py-2.5 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
+                <span class="text-slate-400 truncate">${this.formatTimestamp(n.updatedAt)}</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${imgCount ? `<span class="px-1.5 py-0.5 rounded bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300 text-[10px]">🖼️ ${imgCount}</span>` : ''}
+                  ${docCount ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 text-[10px]">📄 ${docCount}</span>` : ''}
+                  <button onclick="App.openNoteEditor('${n.id}')" title="সম্পাদনা" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-teal-600"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></button>
+                  <button onclick="App.softDeleteNote('${n.id}')" title="ডিলিট" class="p-1.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-900/40 text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        lucide.createIcons();
+      },
+
+      /* ---------------------------------------------------------
+         3. NOTE EDITOR, RICH FORMATTING & ATTACHMENTS
+      --------------------------------------------------------- */
+      createNewNote(presetCategoryId = null) {
+        const now = new Date().toISOString();
+        const newNote = {
+          id: 'note_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          title: '',
+          content: '',
+          categoryId: presetCategoryId || this.state.settings.defaultCategory || 'cat_personal',
+          pinned: false,
+          important: false,
+          archived: false,
+          deleted: false,
+          images: [],
+          files: [],
+          createdAt: now,
+          updatedAt: now
+        };
+        this.state.activeNote = newNote;
+        this.loadEditorFields();
+        this.navigate('editor');
+      },
+
+      openNoteEditor(noteId) {
+        const found = this.state.notes.find((n) => n.id === noteId);
+        if (!found) return;
+        this.state.activeNote = JSON.parse(JSON.stringify(found));
+        this.loadEditorFields();
+        this.navigate('editor');
+      },
+
+      loadEditorFields() {
+        const n = this.state.activeNote;
+        if (!n) return;
+        this.populateCategorySelects();
+        document.getElementById('editor-title').value = n.title || '';
+        document.getElementById('editor-category').value = n.categoryId || 'cat_personal';
+        const editorEl = document.getElementById('note-editor-content');
+        editorEl.innerHTML = n.content || '';
+        editorEl.style.fontFamily = this.state.settings.defaultFont || 'Hind Siliguri';
+
+        document.getElementById('editor-timestamps').textContent =
+          `তৈরি: ${this.formatTimestamp(n.createdAt)} | আপডেট: ${this.formatTimestamp(n.updatedAt)}`;
+
+        this.updateEditorFlagButtons();
+        this.renderEditorAttachments();
+      },
+
+      updateEditorFlagButtons() {
+        const n = this.state.activeNote;
+        if (!n) return;
+        const pinBtn = document.getElementById('editor-pin-btn');
+        const impBtn = document.getElementById('editor-imp-btn');
+        const archBtn = document.getElementById('editor-arch-btn');
+
+        pinBtn.classList.toggle('bg-teal-100', n.pinned);
+        pinBtn.classList.toggle('text-teal-700', n.pinned);
+        impBtn.classList.toggle('bg-amber-100', n.important);
+        impBtn.classList.toggle('text-amber-700', n.important);
+        archBtn.classList.toggle('bg-indigo-100', n.archived);
+        archBtn.classList.toggle('text-indigo-700', n.archived);
+      },
+
+      toggleEditorFlag(flag) {
+        if (!this.state.activeNote) return;
+        this.state.activeNote[flag] = !this.state.activeNote[flag];
+        this.updateEditorFlagButtons();
+        this.saveCurrentNote(false);
+        this.toast('নোটের অবস্থা হালনাগাদ হয়েছে');
+      },
+
+      execCmd(command, value = null) {
+        document.getElementById('note-editor-content').focus();
+        document.execCommand(command, false, value);
+        this.triggerAutoSave();
+      },
+
+      insertQuickDateTime(mode) {
+        const lang = document.getElementById('editor-dt-lang').value;
+        const hour12 = document.getElementById('editor-dt-hour').value === '12';
+        const now = new Date();
+        const locale = lang === 'bn' ? 'bn-BD' : 'en-US';
+        let str = '';
+        if (mode === 'date') {
+          str = now.toLocaleDateString(locale, { weekday: 'short', year: 'numeric', month: 'long', day: 'numeric' });
+        } else if (mode === 'time') {
+          str = now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12 });
+        } else {
+          str = now.toLocaleString(locale, {
+            weekday: 'short',
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12
+          });
+        }
+        this.execCmd('insertHTML', `<span style="background:#f0fdfa;color:#0f766e;padding:2px 6px;border-radius:6px;font-weight:600;">📅 ${str}</span>&nbsp;`);
+      },
+
+      promptInsertTable() {
+        this.openDialog({
+          title: 'টেবিল যুক্ত করুন',
+          message: 'সারি (Rows) এবং কলাম (Columns) সংখ্যা দিন:',
+          inputs: [
+            { id: 'tbl-rows', label: 'সারি (Rows)', type: 'number', value: '3' },
+            { id: 'tbl-cols', label: 'কলাম (Columns)', type: 'number', value: '3' }
+          ],
+          onConfirm: () => {
+            const rows = Math.min(20, Math.max(1, parseInt(document.getElementById('tbl-rows').value) || 3));
+            const cols = Math.min(10, Math.max(1, parseInt(document.getElementById('tbl-cols').value) || 3));
+            let html = '<table><thead><tr>';
+            for (let c = 0; c < cols; c++) html += `<th>কলাম ${c + 1}</th>`;
+            html += '</tr></thead><tbody>';
+            for (let r = 0; r < rows - 1; r++) {
+              html += '<tr>';
+              for (let c = 0; c < cols; c++) html += '<td>তথ্য</td>';
+              html += '</tr>';
+            }
+            html += '</tbody></table><p><br></p>';
+            this.execCmd('insertHTML', html);
+          }
+        });
+      },
+
+      promptInsertLink() {
+        this.openDialog({
+          title: 'লিংক যুক্ত করুন',
+          message: 'ওয়েবসাইট লিংক (URL) এবং প্রদর্শনের লেখা দিন:',
+          inputs: [
+            { id: 'lnk-text', label: 'লিংকের লেখা', type: 'text', value: 'এখানে ক্লিক করুন' },
+            { id: 'lnk-url', label: 'URL ঠিকানা', type: 'url', value: 'https://' }
+          ],
+          onConfirm: () => {
+            const text = document.getElementById('lnk-text').value.trim() || 'Link';
+            const url = document.getElementById('lnk-url').value.trim();
+            if (url) {
+              this.execCmd('insertHTML', `<a href="${this.escapeHTML(url)}" target="_blank" rel="noopener">${this.escapeHTML(text)}</a>&nbsp;`);
+            }
+          }
+        });
+      },
+
+      triggerAutoSave() {
+        if (!this.state.settings.autoSave) return;
+        const statusEl = document.getElementById('editor-autosave-status');
+        if (statusEl) statusEl.innerHTML = `<i data-lucide="loader" class="w-3.5 h-3.5 animate-spin"></i> সেভ হচ্ছে...`;
+        clearTimeout(this.state.autoSaveTimer);
+        this.state.autoSaveTimer = setTimeout(() => {
+          this.saveCurrentNote(false);
+        }, 700);
+      },
+
+      async saveCurrentNote(showToast = true) {
+        const n = this.state.activeNote;
+        if (!n) return;
+        n.title = document.getElementById('editor-title').value.trim();
+        n.categoryId = document.getElementById('editor-category').value;
+        n.content = document.getElementById('note-editor-content').innerHTML;
+        n.updatedAt = new Date().toISOString();
+
+        // Save to IndexedDB
+        await DB.put('notes', n);
+        const idx = this.state.notes.findIndex((item) => item.id === n.id);
+        if (idx >= 0) {
+          this.state.notes[idx] = JSON.parse(JSON.stringify(n));
+        } else {
+          this.state.notes.unshift(JSON.parse(JSON.stringify(n)));
+        }
+
+        const statusEl = document.getElementById('editor-autosave-status');
+        if (statusEl) {
+          statusEl.innerHTML = `<i data-lucide="check-circle" class="w-3.5 h-3.5"></i> অটো সেভ সম্পন্ন`;
+          lucide.createIcons();
+        }
+        document.getElementById('editor-timestamps').textContent =
+          `তৈরি: ${this.formatTimestamp(n.createdAt)} | আপডেট: ${this.formatTimestamp(n.updatedAt)}`;
+        document.getElementById('nav-notes-badge').textContent = this.state.notes.filter((x) => !x.deleted).length;
+
+        if (showToast) {
+          this.toast('নোট সফলভাবে সংরক্ষিত হয়েছে!');
+        }
+      },
+
+      async duplicateCurrentNote() {
+        if (!this.state.activeNote) return;
+        await this.saveCurrentNote(false);
+        const copy = JSON.parse(JSON.stringify(this.state.activeNote));
+        copy.id = 'note_' + Date.now();
+        copy.title = (copy.title || 'নোট') + ' (কপি)';
+        copy.createdAt = new Date().toISOString();
+        copy.updatedAt = copy.createdAt;
+        await DB.put('notes', copy);
+        this.state.notes.unshift(copy);
+        this.openNoteEditor(copy.id);
+        this.toast('নোটের একটি কপি তৈরি হয়েছে');
+      },
+
+      async shareCurrentNote() {
+        if (!this.state.activeNote) return;
+        const title = document.getElementById('editor-title').value.trim() || 'Smart Note BD';
+        const text = this.stripHTML(document.getElementById('note-editor-content').innerHTML);
+        const shareBody = `${title}\n\n${text}\n\n— Smart Note BD`;
+
+        if (navigator.share) {
+          try {
+            await navigator.share({ title, text: shareBody });
+            return;
+          } catch (e) {
+            // fallback to clipboard
+          }
+        }
+        const ta = document.createElement('textarea');
+        ta.value = shareBody;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        this.toast('নোটের লেখা ক্লিপবোর্ডে কপি হয়েছে, এখন পেস্ট করে শেয়ার করুন!');
+      },
+
+      async softDeleteNote(noteId) {
+        const note = this.state.notes.find((n) => n.id === noteId);
+        if (!note) return;
+        note.deleted = true;
+        note.deletedAt = new Date().toISOString();
+        await DB.put('notes', note);
+        this.renderNotesList();
+        this.renderHome();
+        this.toast('নোটটি রিসাইকেল বিনে পাঠানো হয়েছে');
+      },
+
+      /* ---------------------------------------------------------
+         IMAGE & FILE ATTACHMENTS (IndexedDB Base64 Storage)
+      --------------------------------------------------------- */
+      readFileAsDataURL(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(reader.error);
+          reader.readAsDataURL(file);
+        });
+      },
+
+      async handleAttachImages(fileList) {
+        if (!fileList || !fileList.length || !this.state.activeNote) return;
+        for (const file of Array.from(fileList)) {
+          if (!file.type.startsWith('image/')) continue;
+          const dataUrl = await this.readFileAsDataURL(file);
+          this.state.activeNote.images.push({
+            id: 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+            name: file.name,
+            dataUrl,
+            caption: '',
+            widthPercent: 100,
+            addedAt: new Date().toISOString()
+          });
+        }
+        this.renderEditorAttachments();
+        await this.saveCurrentNote(false);
+        this.toast('ছবি যুক্ত করা হয়েছে');
+      },
+
+      async handleAttachFiles(fileList) {
+        if (!fileList || !fileList.length || !this.state.activeNote) return;
+        for (const file of Array.from(fileList)) {
+          const dataUrl = await this.readFileAsDataURL(file);
+          this.state.activeNote.files.push({
+            id: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+            name: file.name,
+            type: file.type || 'application/octet-stream',
+            size: this.formatBytes(file.size),
+            dataUrl,
+            addedAt: new Date().toISOString()
+          });
+        }
+        this.renderEditorAttachments();
+        await this.saveCurrentNote(false);
+        this.toast('ডকুমেন্ট যুক্ত করা হয়েছে');
+      },
+
+      renderEditorAttachments() {
+        const n = this.state.activeNote;
+        if (!n) return;
+        const imgGrid = document.getElementById('editor-images-container');
+        const filesList = document.getElementById('editor-files-container');
+
+        imgGrid.innerHTML = (n.images || []).map((img, idx) => `
+          <div class="border border-slate-200 dark:border-slate-700 rounded-2xl p-3 bg-slate-50 dark:bg-slate-800/60 space-y-2 flex flex-col justify-between">
+            <div class="overflow-hidden rounded-xl bg-slate-200 dark:bg-slate-900 flex justify-center">
+              <img src="${img.dataUrl}" onclick="App.openViewer('${img.dataUrl}', '${this.escapeHTML(img.name)}', true)" style="width:${img.widthPercent || 100}%" class="max-h-56 object-contain cursor-zoom-in transition-all" />
+            </div>
+            <div class="space-y-2">
+              <input type="text" value="${this.escapeHTML(img.caption || '')}" oninput="App.updateImageCaption(${idx}, this.value)" placeholder="ছবির নিচে ক্যাপশন লিখুন..." class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs outline-none" />
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-1">
+                  <span class="text-slate-400">আকার:</span>
+                  <select onchange="App.resizeAttachedImage(${idx}, this.value)" class="px-1.5 py-1 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <option value="25" ${img.widthPercent == 25 ? 'selected' : ''}>25%</option>
+                    <option value="50" ${img.widthPercent == 50 ? 'selected' : ''}>50%</option>
+                    <option value="75" ${img.widthPercent == 75 ? 'selected' : ''}>75%</option>
+                    <option value="100" ${(img.widthPercent || 100) == 100 ? 'selected' : ''}>100%</option>
+                  </select>
+                </div>
+                <button type="button" onclick="App.removeAttachedImage(${idx})" class="px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-900/30 text-rose-600 hover:bg-rose-100 font-medium">মুছুন</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+        filesList.innerHTML = (n.files || []).map((f, idx) => `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="p-2 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300">
+                <i data-lucide="file-text" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-semibold truncate">${this.escapeHTML(f.name)}</p>
+                <p class="text-[11px] text-slate-400">${f.size} • ${this.formatTimestamp(f.addedAt)}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="App.openViewer('${f.dataUrl}', '${this.escapeHTML(f.name)}', false)" class="px-2.5 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-semibold">দেখুন</button>
+              <a href="${f.dataUrl}" download="${this.escapeHTML(f.name)}" class="px-2.5 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-semibold">ডাউনলোড</a>
+              <button type="button" onclick="App.removeAttachedFile(${idx})" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-100"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+        `).join('');
+
+        lucide.createIcons();
+      },
+
+      updateImageCaption(idx, val) {
+        if (!this.state.activeNote?.images[idx]) return;
+        this.state.activeNote.images[idx].caption = val;
+        this.triggerAutoSave();
+      },
+
+      resizeAttachedImage(idx, pct) {
+        if (!this.state.activeNote?.images[idx]) return;
+        this.state.activeNote.images[idx].widthPercent = parseInt(pct);
+        this.renderEditorAttachments();
+        this.triggerAutoSave();
+      },
+
+      removeAttachedImage(idx) {
+        this.state.activeNote.images.splice(idx, 1);
+        this.renderEditorAttachments();
+        this.saveCurrentNote(false);
+      },
+
+      removeAttachedFile(idx) {
+        this.state.activeNote.files.splice(idx, 1);
+        this.renderEditorAttachments();
+        this.saveCurrentNote(false);
+      },
+
+      /* ---------------------------------------------------------
+         4. JPG & MULTI-PAGE A4 PDF EXPORT WITH PREVIEW
+      --------------------------------------------------------- */
+      openNoteExportPreview() {
+        const n = this.state.activeNote;
+        if (!n) return;
+        const title = document.getElementById('editor-title').value.trim() || 'শিরোনামহীন নোট';
+        const contentHTML = document.getElementById('note-editor-content').innerHTML;
+        const cat = this.getCategoryById(document.getElementById('editor-category').value);
+        this.state.exportTitle = title.replace(/[^\u0980-\u09FFa-zA-Z0-9_-]/g, '_');
+
+        const imagesHTML = (n.images || []).map((img) => `
+          <div style="margin: 14px 0; text-align: center; page-break-inside: avoid;">
+            <img src="${img.dataUrl}" style="width: ${img.widthPercent || 100}%; max-width: 100%; border-radius: 8px; border: 1px solid #cbd5e1;" />
+            ${img.caption ? `<p style="font-size: 12px; color: #475569; margin-top: 6px; font-style: italic;">${this.escapeHTML(img.caption)}</p>` : ''}
+          </div>
+        `).join('');
+
+        const sheet = document.getElementById('print-export-area');
+        sheet.innerHTML = `
+          <div style="border-bottom: 2px solid #0f766e; padding-bottom: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-family: 'Amiri', serif; font-size: 18px; color: #0f766e;">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+              <div style="font-size: 13px; font-weight: 700; color: #0f172a;">${this.escapeHTML(this.state.settings.appName)}</div>
+            </div>
+            <div style="text-align: right; font-size: 11px; color: #475569;">
+              <div>বিভাগ: <strong>${this.escapeHTML(cat.name)}</strong></div>
+              <div>তারিখ: ${this.formatTimestamp(n.updatedAt)}</div>
+            </div>
+          </div>
+
+          <h1 style="font-size: 24px; font-weight: 700; color: #0f172a; margin-bottom: 14px;">${this.escapeHTML(title)}</h1>
+
+          <div style="font-size: 15px; line-height: 1.8; color: #1e293b;">
+            ${contentHTML || '<p style="color:#94a3b8;">(খালি নোট)</p>'}
+          </div>
+
+          ${imagesHTML}
+
+          <div style="margin-top: 36px; padding-top: 10px; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; font-size: 11px; color: #64748b;">
+            <span>${this.escapeHTML(this.state.settings.appName)} • Digital Notebook</span>
+            <span>Developed with care by Salman Farshi</span>
+          </div>
+        `;
+
+        document.getElementById('export-modal').classList.remove('hidden');
+        lucide.createIcons();
+      },
+
+      openChecklistExportPreview() {
+        const cl = this.state.checklists.find((c) => c.id === this.state.activeChecklistId);
+        if (!cl) {
+          this.toast('প্রথমে একটি চেকলিস্ট তৈরি বা নির্বাচন করুন');
+          return;
+        }
+        this.state.exportTitle = cl.title.replace(/[^\u0980-\u09FFa-zA-Z0-9_-]/g, '_');
+        const sheet = document.getElementById('print-export-area');
+        const rows = (cl.items || []).map((item, i) => `
+          <tr>
+            <td style="text-align:center; width:40px;">${i + 1}</td>
+            <td style="text-align:center; width:60px;">${item.done ? '✅' : '⬜'}</td>
+            <td style="${item.done ? 'text-decoration:line-through;color:#64748b;' : ''}">${this.escapeHTML(item.text)}</td>
+          </tr>
+        `).join('');
+
+        sheet.innerHTML = `
+          <div style="border-bottom: 2px solid #0f766e; padding-bottom: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-family: 'Amiri', serif; font-size: 18px; color: #0f766e;">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+              <div style="font-size: 13px; font-weight: 700;">${this.escapeHTML(this.state.settings.appName)} – Checklist</div>
+            </div>
+            <div style="font-size: 11px; color: #475569;">তারিখ: ${this.formatTimestamp(new Date().toISOString())}</div>
+          </div>
+          <h1 style="font-size: 22px; font-weight: 700; margin-bottom: 14px;">📋 ${this.escapeHTML(cl.title)}</h1>
+          <table>
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th>ক্রম</th>
+                <th>অবস্থা</th>
+                <th>কাজ / আইটেমের বিবরণ</th>
+              </tr>
+            </thead>
+            <tbody>${rows || '<tr><td colspan="3" style="text-align:center;">কোনো আইটেম নেই</td></tr>'}</tbody>
+          </table>
+          <div style="margin-top: 36px; padding-top: 10px; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; font-size: 11px; color: #64748b;">
+            <span>${this.escapeHTML(this.state.settings.appName)}</span>
+            <span>Developed with care by Salman Farshi</span>
+          </div>
+        `;
+        document.getElementById('export-modal').classList.remove('hidden');
+        lucide.createIcons();
+      },
+
+      closeExportModal() {
+        document.getElementById('export-modal').classList.add('hidden');
+      },
+
+      async downloadExportJPG() {
+        const sheet = document.getElementById('print-export-area');
+        this.toast('উচ্চমানের JPG তৈরি হচ্ছে...');
+        try {
+          const canvas = await html2canvas(sheet, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+          const link = document.createElement('a');
+          link.download = `${this.state.exportTitle || 'SmartNoteBD'}.jpg`;
+          link.href = canvas.toDataURL('image/jpeg', 0.95);
+          link.click();
+          this.toast('JPG ইমেজ ডাউনলোড সম্পন্ন!');
+        } catch (err) {
+          console.error(err);
+          this.toast('JPG তৈরিতে সমস্যা হয়েছে');
+        }
+      },
+
+      async downloadExportPDF() {
+        const sheet = document.getElementById('print-export-area');
+        this.toast('A4 PDF তৈরি হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...');
+        try {
+          const canvas = await html2canvas(sheet, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+          const imgData = canvas.toDataURL('image/jpeg', 0.95);
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF('p', 'mm', 'a4');
+          const pageWidth = pdf.internal.pageSize.getWidth();
+          const pageHeight = pdf.internal.pageSize.getHeight();
+          const imgWidth = pageWidth;
+          const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+          let heightLeft = imgHeight;
+          let position = 0;
+
+          pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+          heightLeft -= pageHeight;
+
+          while (heightLeft > 0) {
+            position = heightLeft - imgHeight;
+            pdf.addPage();
+            pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+            heightLeft -= pageHeight;
+          }
+
+          pdf.save(`${this.state.exportTitle || 'SmartNoteBD'}.pdf`);
+          this.toast('A4 PDF ডাউনলোড সম্পন্ন হয়েছে!');
+        } catch (err) {
+          console.error(err);
+          this.toast('PDF তৈরিতে সমস্যা হয়েছে');
+        }
+      },
+
+      /* ---------------------------------------------------------
+         5. CHECKLIST & TODO MANAGER
+      --------------------------------------------------------- */
+      promptNewChecklist() {
+        this.openDialog({
+          title: 'নতুন কাজের তালিকা তৈরি',
+          message: 'তালিকার নাম লিখুন (যেমন: বাজারের তালিকা, দৈনন্দিন কাজ):',
+          inputs: [{ id: 'cl-new-title', label: 'তালিকার শিরোনাম', type: 'text', value: '' }],
+          onConfirm: async () => {
+            const title = document.getElementById('cl-new-title').value.trim();
+            if (!title) return;
+            const newCl = {
+              id: 'cl_' + Date.now(),
+              title,
+              items: [],
+              createdAt: new Date().toISOString()
+            };
+            await DB.put('checklists', newCl);
+            this.state.checklists.unshift(newCl);
+            this.state.activeChecklistId = newCl.id;
+            this.renderChecklistView();
+            this.toast('নতুন চেকলিস্ট তৈরি হয়েছে');
+          }
+        });
+      },
+
+      selectChecklist(id) {
+        this.state.activeChecklistId = id;
+        this.renderChecklistView();
+      },
+
+      setChecklistFilter(f) {
+        this.state.checklistFilter = f;
+        document.querySelectorAll('.cfilter-btn').forEach((b) => {
+          const act = b.dataset.cfilter === f;
+          b.classList.toggle('bg-teal-600', act);
+          b.classList.toggle('text-white', act);
+          b.classList.toggle('bg-slate-100', !act);
+          b.classList.toggle('dark:bg-slate-800', !act);
+        });
+        this.renderChecklistView();
+      },
+
+      renderChecklistView() {
+        const side = document.getElementById('checklist-lists-sidebar');
+        if (this.state.checklists.length === 0) {
+          side.innerHTML = `<p class="text-xs text-slate-400">কোনো তালিকা নেই। "+ নতুন তালিকা" বাটনে ক্লিক করুন।</p>`;
+          document.getElementById('active-checklist-header').innerHTML = `<h3 class="font-bold text-base">কোনো চেকলিস্ট নির্বাচিত নেই</h3>`;
+          document.getElementById('checklist-items-container').innerHTML = '';
+          document.getElementById('checklist-progress-bar').style.width = '0%';
+          document.getElementById('checklist-progress-text').textContent = '0%';
+          return;
+        }
+
+        if (!this.state.activeChecklistId) {
+          this.state.activeChecklistId = this.state.checklists[0].id;
+        }
+
+        side.innerHTML = this.state.checklists.map((cl) => {
+          const active = cl.id === this.state.activeChecklistId;
+          const total = cl.items?.length || 0;
+          const done = (cl.items || []).filter((i) => i.done).length;
+          return `
+            <div onclick="App.selectChecklist('${cl.id}')" class="p-3 rounded-xl cursor-pointer flex items-center justify-between gap-2 transition ${active ? 'bg-teal-600 text-white' : 'bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700'}">
+              <div class="min-w-0">
+                <p class="font-semibold text-sm truncate">${this.escapeHTML(cl.title)}</p>
+                <p class="text-[11px] ${active ? 'text-teal-100' : 'text-slate-400'}">${done}/${total} সম্পন্ন</p>
+              </div>
+              <button onclick="event.stopPropagation(); App.deleteChecklist('${cl.id}')" class="p-1 rounded hover:bg-black/15"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+          `;
+        }).join('');
+
+        const activeCl = this.state.checklists.find((c) => c.id === this.state.activeChecklistId);
+        if (!activeCl) return;
+
+        document.getElementById('active-checklist-header').innerHTML = `
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-lg">${this.escapeHTML(activeCl.title)}</h3>
+            <span class="text-xs text-slate-400">${this.formatTimestamp(activeCl.createdAt)}</span>
+          </div>
+        `;
+
+        const total = activeCl.items.length;
+        const doneCount = activeCl.items.filter((i) => i.done).length;
+        const pct = total ? Math.round((doneCount / total) * 100) : 0;
+        document.getElementById('checklist-progress-bar').style.width = `${pct}%`;
+        document.getElementById('checklist-progress-text').textContent = `${pct}% (${doneCount}/${total})`;
+
+        let items = activeCl.items;
+        if (this.state.checklistFilter === 'pending') items = items.filter((i) => !i.done);
+        if (this.state.checklistFilter === 'done') items = items.filter((i) => i.done);
+
+        const container = document.getElementById('checklist-items-container');
+        if (!items.length) {
+          container.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">এই তালিকায় কোনো কাজ নেই। উপরের বক্স থেকে যুক্ত করুন।</p>`;
+        } else {
+          container.innerHTML = items.map((item) => `
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+              <label class="flex items-center gap-3 flex-1 min-w-0 cursor-pointer">
+                <input type="checkbox" ${item.done ? 'checked' : ''} onchange="App.toggleChecklistItem('${item.id}')" class="w-5 h-5 accent-teal-600 rounded cursor-pointer shrink-0" />
+                <span class="text-sm break-words ${item.done ? 'line-through text-slate-400' : 'font-medium'}">${this.escapeHTML(item.text)}</span>
+              </label>
+              <button onclick="App.deleteChecklistItem('${item.id}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-900/30 shrink-0">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+          `).join('');
+        }
+        lucide.createIcons();
+      },
+
+      async addChecklistItem(e) {
+        e.preventDefault();
+        const input = document.getElementById('new-task-input');
+        const text = input.value.trim();
+        if (!text) return;
+
+        let activeCl = this.state.checklists.find((c) => c.id === this.state.activeChecklistId);
+        if (!activeCl) {
+          activeCl = {
+            id: 'cl_' + Date.now(),
+            title: 'দৈনন্দিন কাজের তালিকা',
+            items: [],
+            createdAt: new Date().toISOString()
+          };
+          this.state.checklists.push(activeCl);
+          this.state.activeChecklistId = activeCl.id;
+        }
+
+        activeCl.items.push({
+          id: 'task_' + Date.now(),
+          text,
+          done: false
+        });
+        input.value = '';
+        await DB.put('checklists', activeCl);
+        this.renderChecklistView();
+      },
+
+      async toggleChecklistItem(itemId) {
+        const activeCl = this.state.checklists.find((c) => c.id === this.state.activeChecklistId);
+        if (!activeCl) return;
+        const item = activeCl.items.find((i) => i.id === itemId);
+        if (item) item.done = !item.done;
+        await DB.put('checklists', activeCl);
+        this.renderChecklistView();
+      },
+
+      async toggleHomeTask(listId, itemId) {
+        const cl = this.state.checklists.find((c) => c.id === listId);
+        if (!cl) return;
+        const item = cl.items.find((i) => i.id === itemId);
+        if (item) item.done = !item.done;
+        await DB.put('checklists', cl);
+        this.renderHome();
+      },
+
+      async deleteChecklistItem(itemId) {
+        const activeCl = this.state.checklists.find((c) => c.id === this.state.activeChecklistId);
+        if (!activeCl) return;
+        activeCl.items = activeCl.items.filter((i) => i.id !== itemId);
+        await DB.put('checklists', activeCl);
+        this.renderChecklistView();
+      },
+
+      async deleteChecklist(id) {
+        await DB.delete('checklists', id);
+        this.state.checklists = this.state.checklists.filter((c) => c.id !== id);
+        if (this.state.activeChecklistId === id) {
+          this.state.activeChecklistId = this.state.checklists[0]?.id || null;
+        }
+        this.renderChecklistView();
+        this.toast('তালিকা মুছে ফেলা হয়েছে');
+      },
+
+      /* ---------------------------------------------------------
+         6. VAULT (SEPARATE IMAGES & DOCUMENTS VIEW)
+      --------------------------------------------------------- */
+      setVaultTab(tab) {
+        this.state.vaultTab = tab;
+        document.querySelectorAll('.vtab-btn').forEach((b) => {
+          const act = b.dataset.vtab === tab;
+          b.classList.toggle('bg-teal-600', act);
+          b.classList.toggle('text-white', act);
+          b.classList.toggle('bg-slate-200', !act);
+          b.classList.toggle('dark:bg-slate-800', !act);
+        });
+        this.renderVaultView();
+      },
+
+      renderVaultView() {
+        const grid = document.getElementById('vault-content-grid');
+        const activeNotes = this.state.notes.filter((n) => !n.deleted);
+
+        if (this.state.vaultTab === 'images') {
+          const allImgs = [];
+          activeNotes.forEach((n) => {
+            (n.images || []).forEach((img) => {
+              allImgs.push({ ...img, noteId: n.id, noteTitle: n.title || 'শিরোনামহীন নোট' });
+            });
+          });
+          if (!allImgs.length) {
+            grid.innerHTML = `<p class="col-span-full text-center text-sm text-slate-400 py-10">কোনো ছবি সংরক্ষিত নেই। নোট এডিটর থেকে ছবি যুক্ত করুন।</p>`;
+            return;
+          }
+          grid.innerHTML = allImgs.map((img) => `
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden flex flex-col justify-between">
+              <img src="${img.dataUrl}" onclick="App.openViewer('${img.dataUrl}', '${this.escapeHTML(img.name)}', true)" class="w-full h-48 object-cover cursor-zoom-in" />
+              <div class="p-3 space-y-1">
+                <p class="text-xs font-bold truncate">${this.escapeHTML(img.caption || img.name)}</p>
+                <p onclick="App.openNoteEditor('${img.noteId}')" class="text-[11px] text-teal-600 cursor-pointer hover:underline truncate">নোট: ${this.escapeHTML(img.noteTitle)}</p>
+                <div class="pt-2 flex justify-between items-center">
+                  <span class="text-[10px] text-slate-400">${this.formatTimestamp(img.addedAt)}</span>
+                  <a href="${img.dataUrl}" download="${this.escapeHTML(img.name)}" class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 text-xs font-semibold">ডাউনলোড</a>
+                </div>
+              </div>
+            </div>
+          `).join('');
+        } else {
+          const allDocs = [];
+          activeNotes.forEach((n) => {
+            (n.files || []).forEach((f) => {
+              allDocs.push({ ...f, noteId: n.id, noteTitle: n.title || 'শিরোনামহীন নোট' });
+            });
+          });
+          if (!allDocs.length) {
+            grid.innerHTML = `<p class="col-span-full text-center text-sm text-slate-400 py-10">কোনো PDF বা ডকুমেন্ট সংরক্ষিত নেই।</p>`;
+            return;
+          }
+          grid.innerHTML = allDocs.map((doc) => `
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="p-3 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">
+                  <i data-lucide="file-text" class="w-6 h-6"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="font-bold text-sm truncate">${this.escapeHTML(doc.name)}</p>
+                  <p class="text-xs text-slate-400">${doc.size} • ${this.formatTimestamp(doc.addedAt)}</p>
+                  <p onclick="App.openNoteEditor('${doc.noteId}')" class="text-xs text-teal-600 cursor-pointer hover:underline mt-1 truncate">নোট: ${this.escapeHTML(doc.noteTitle)}</p>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="App.openViewer('${doc.dataUrl}', '${this.escapeHTML(doc.name)}', false)" class="flex-1 py-2 rounded-xl bg-teal-600 text-white text-xs font-semibold">ওপেন করুন</button>
+                <a href="${doc.dataUrl}" download="${this.escapeHTML(doc.name)}" class="flex-1 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-center text-xs font-semibold">ডাউনলোড</a>
+              </div>
+            </div>
+          `).join('');
+          lucide.createIcons();
+        }
+      },
+
+      openViewer(dataUrl, title, isImage) {
+        document.getElementById('viewer-title').textContent = title;
+        const dl = document.getElementById('viewer-download-link');
+        dl.href = dataUrl;
+        dl.download = title;
+        const body = document.getElementById('viewer-body');
+        if (isImage) {
+          body.innerHTML = `<img src="${dataUrl}" class="max-w-full max-h-[82vh] rounded-xl shadow-2xl" />`;
+        } else {
+          body.innerHTML = `<iframe src="${dataUrl}" class="w-full h-[82vh] rounded-xl bg-white"></iframe>`;
+        }
+        document.getElementById('viewer-modal').classList.remove('hidden');
+        lucide.createIcons();
+      },
+
+      closeViewerModal() {
+        document.getElementById('viewer-modal').classList.add('hidden');
+        document.getElementById('viewer-body').innerHTML = '';
+      },
+
+      /* ---------------------------------------------------------
+         7. CATEGORIES CRUD
+      --------------------------------------------------------- */
+      renderCategoriesView() {
+        const grid = document.getElementById('categories-grid');
+        grid.innerHTML = this.state.categories.map((cat) => {
+          const count = this.state.notes.filter((n) => !n.deleted && n.categoryId === cat.id).length;
+          return `
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex items-center justify-between gap-3 hover:border-teal-500 transition">
+              <div onclick="App.filterNotesByCategory('${cat.id}')" class="flex items-center gap-3 cursor-pointer flex-1 min-w-0">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0" style="background:${cat.color}18; color:${cat.color}">
+                  ${this.escapeHTML(cat.icon)}
+                </div>
+                <div class="min-w-0">
+                  <h3 class="font-bold text-sm sm:text-base truncate">${this.escapeHTML(cat.name)}</h3>
+                  <p class="text-xs text-slate-500">${count} টি নোট</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="App.promptCategoryForm('${cat.id}')" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                <button onclick="App.deleteCategory('${cat.id}')" class="p-2 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-900/30 text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        lucide.createIcons();
+      },
+
+      promptCategoryForm(editId = null) {
+        const existing = editId ? this.state.categories.find((c) => c.id === editId) : null;
+        this.openDialog({
+          title: existing ? 'বিভাগ সম্পাদনা' : 'নতুন বিভাগ তৈরি করুন',
+          message: 'বিভাগের নাম, আইকন ও রং নির্বাচন করুন:',
+          inputs: [
+            { id: 'cat-f-name', label: 'বিভাগের নাম', type: 'text', value: existing?.name || '' },
+            { id: 'cat-f-icon', label: 'আইকন (ইমোজি)', type: 'text', value: existing?.icon || '📁' },
+            { id: 'cat-f-color', label: 'রং', type: 'color', value: existing?.color || '#0d9488' }
+          ],
+          onConfirm: async () => {
+            const name = document.getElementById('cat-f-name').value.trim();
+            if (!name) return;
+            const icon = document.getElementById('cat-f-icon').value.trim() || '📁';
+            const color = document.getElementById('cat-f-color').value || '#0d9488';
+            const catObj = {
+              id: existing ? existing.id : 'cat_' + Date.now(),
+              name,
+              icon,
+              color
+            };
+            await DB.put('categories', catObj);
+            if (existing) {
+              const idx = this.state.categories.findIndex((c) => c.id === existing.id);
+              this.state.categories[idx] = catObj;
+            } else {
+              this.state.categories.push(catObj);
+            }
+            this.populateCategorySelects();
+            this.renderCategoriesView();
+            this.toast('বিভাগ সংরক্ষিত হয়েছে');
+          }
+        });
+      },
+
+      async deleteCategory(catId) {
+        if (this.state.categories.length <= 1) {
+          this.toast('অন্তত একটি বিভাগ থাকতে হবে');
+          return;
+        }
+        await DB.delete('categories', catId);
+        this.state.categories = this.state.categories.filter((c) => c.id !== catId);
+        this.populateCategorySelects();
+        this.renderCategoriesView();
+        this.toast('বিভাগ মুছে ফেলা হয়েছে');
+      },
+
+      /* ---------------------------------------------------------
+         8. REPORTS, HISTORY & RECYCLE BIN
+      --------------------------------------------------------- */
+      renderReportsView() {
+        const now = new Date();
+        const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const startOfWeek = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+        const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+        const activeNotes = this.state.notes.filter((n) => !n.deleted);
+        const daily = activeNotes.filter((n) => new Date(n.createdAt) >= startOfDay).length;
+        const weekly = activeNotes.filter((n) => new Date(n.createdAt) >= startOfWeek).length;
+        const monthly = activeNotes.filter((n) => new Date(n.createdAt) >= startOfMonth).length;
+        const totalMedia = activeNotes.reduce((acc, n) => acc + (n.images?.length || 0) + (n.files?.length || 0), 0);
+
+        document.getElementById('rep-daily').textContent = daily;
+        document.getElementById('rep-weekly').textContent = weekly;
+        document.getElementById('rep-monthly').textContent = monthly;
+        document.getElementById('rep-total').textContent = activeNotes.length;
+        document.getElementById('rep-files').textContent = totalMedia;
+
+        // Recently edited
+        const recentEl = document.getElementById('rep-recent-edited');
+        const recentList = [...activeNotes].sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt)).slice(0, 8);
+        recentEl.innerHTML = recentList.length
+          ? recentList.map((n) => `
+              <div onclick="App.openNoteEditor('${n.id}')" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 flex items-center justify-between gap-2 cursor-pointer hover:border-teal-500 border border-transparent">
+                <span class="font-semibold text-sm truncate">${this.escapeHTML(n.title || 'শিরোনামহীন নোট')}</span>
+                <span class="text-xs text-slate-400 shrink-0">${this.formatTimestamp(n.updatedAt)}</span>
+              </div>
+            `).join('')
+          : `<p class="text-xs text-slate-400">কোনো সম্পাদনার ইতিহাস নেই।</p>`;
+
+        // Recycle Bin
+        const binEl = document.getElementById('recycle-bin-list');
+        const deletedNotes = this.state.notes.filter((n) => n.deleted);
+        binEl.innerHTML = deletedNotes.length
+          ? deletedNotes.map((n) => `
+              <div class="p-3 rounded-xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-900/40 flex flex-wrap items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="font-semibold text-sm truncate">${this.escapeHTML(n.title || 'শিরোনামহীন নোট')}</p>
+                  <p class="text-[11px] text-slate-400">ডিলিট: ${this.formatTimestamp(n.deletedAt || n.updatedAt)}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="App.restoreDeletedNote('${n.id}')" class="px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-semibold">Restore করুন</button>
+                  <button onclick="App.permanentDeleteNote('${n.id}')" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold">স্থায়ী ডিলিট</button>
+                </div>
+              </div>
+            `).join('')
+          : `<p class="text-xs text-slate-400">রিসাইকেল বিন খালি আছে।</p>`;
+      },
+
+      async restoreDeletedNote(id) {
+        const note = this.state.notes.find((n) => n.id === id);
+        if (!note) return;
+        note.deleted = false;
+        delete note.deletedAt;
+        await DB.put('notes', note);
+        this.renderReportsView();
+        this.toast('নোট সফলভাবে পুনরুদ্ধার করা হয়েছে!');
+      },
+
+      async permanentDeleteNote(id) {
+        await DB.delete('notes', id);
+        this.state.notes = this.state.notes.filter((n) => n.id !== id);
+        this.renderReportsView();
+        this.toast('নোট স্থায়ীভাবে মুছে ফেলা হয়েছে');
+      },
+
+      async emptyRecycleBin() {
+        const deleted = this.state.notes.filter((n) => n.deleted);
+        for (const n of deleted) {
+          await DB.delete('notes', n.id);
+        }
+        this.state.notes = this.state.notes.filter((n) => !n.deleted);
+        this.renderReportsView();
+        this.toast('রিসাইকেল বিন খালি করা হয়েছে');
+      },
+
+      /* ---------------------------------------------------------
+         9. CUSTOM BUTTON BUILDER (NO-CODE ACTION BUTTONS)
+      --------------------------------------------------------- */
+      toggleCustomBtnTargetField() {
+        const action = document.getElementById('cbtn-action').value;
+        const wrap = document.getElementById('cbtn-target-wrapper');
+        const label = document.getElementById('cbtn-target-label');
+        const catSel = document.getElementById('cbtn-target-cat');
+        const urlInp = document.getElementById('cbtn-target-url');
+
+        if (action === 'open_url') {
+          wrap.classList.remove('hidden');
+          label.textContent = 'ওয়েবসাইট লিংক (URL) *';
+          catSel.classList.add('hidden');
+          urlInp.classList.remove('hidden');
+        } else if (action === 'open_category' || action === 'new_note') {
+          wrap.classList.remove('hidden');
+          label.textContent = action === 'new_note' ? 'কোন বিভাগে নোট তৈরি হবে?' : 'কোন বিভাগ খুলবে?';
+          catSel.classList.remove('hidden');
+          urlInp.classList.add('hidden');
+        } else {
+          wrap.classList.add('hidden');
+        }
+      },
+
+      resetCustomButtonForm() {
+        document.getElementById('cbtn-id').value = '';
+        document.getElementById('cbtn-name').value = '';
+        document.getElementById('cbtn-icon').value = '📝';
+        document.getElementById('cbtn-color').value = '#0d9488';
+        document.getElementById('cbtn-style').value = 'solid';
+        document.getElementById('cbtn-action').value = 'new_note';
+        document.getElementById('cbtn-target-url').value = '';
+        document.getElementById('cbtn-show-home').checked = true;
+        this.toggleCustomBtnTargetField();
+      },
+
+      async saveCustomButton(e) {
+        e.preventDefault();
+        const id = document.getElementById('cbtn-id').value || 'cbtn_' + Date.now();
+        const name = document.getElementById('cbtn-name').value.trim();
+        if (!name) return;
+
+        const action = document.getElementById('cbtn-action').value;
+        const target =
+          action === 'open_url'
+            ? document.getElementById('cbtn-target-url').value.trim()
+            : document.getElementById('cbtn-target-cat').value;
+
+        const existingIdx = this.state.customButtons.findIndex((b) => b.id === id);
+        const btnObj = {
+          id,
+          name,
+          icon: document.getElementById('cbtn-icon').value.trim() || '⚡',
+          color: document.getElementById('cbtn-color').value || '#0d9488',
+          style: document.getElementById('cbtn-style').value,
+          action,
+          target,
+          showOnHome: document.getElementById('cbtn-show-home').checked,
+          order: existingIdx >= 0 ? this.state.customButtons[existingIdx].order : this.state.customButtons.length
+        };
+
+        await DB.put('customButtons', btnObj);
+        if (existingIdx >= 0) {
+          this.state.customButtons[existingIdx] = btnObj;
+        } else {
+          this.state.customButtons.push(btnObj);
+        }
+        this.resetCustomButtonForm();
+        this.renderSettingsView();
+        this.toast('কাস্টম বাটন সংরক্ষিত হয়েছে!');
+      },
+
+      editCustomButton(id) {
+        const b = this.state.customButtons.find((x) => x.id === id);
+        if (!b) return;
+        document.getElementById('cbtn-id').value = b.id;
+        document.getElementById('cbtn-name').value = b.name;
+        document.getElementById('cbtn-icon').value = b.icon;
+        document.getElementById('cbtn-color').value = b.color;
+        document.getElementById('cbtn-style').value = b.style;
+        document.getElementById('cbtn-action').value = b.action;
+        this.toggleCustomBtnTargetField();
+        if (b.action === 'open_url') {
+          document.getElementById('cbtn-target-url').value = b.target || '';
+        } else {
+          document.getElementById('cbtn-target-cat').value = b.target || 'cat_personal';
+        }
+        document.getElementById('cbtn-show-home').checked = b.showOnHome !== false;
+        document.getElementById('custom-btn-form').scrollIntoView({ behavior: 'smooth' });
+      },
+
+      async moveCustomButton(idx, dir) {
+        const targetIdx = idx + dir;
+        if (targetIdx < 0 || targetIdx >= this.state.customButtons.length) return;
+        const arr = this.state.customButtons;
+        [arr[idx], arr[targetIdx]] = [arr[targetIdx], arr[idx]];
+        for (let i = 0; i < arr.length; i++) {
+          arr[i].order = i;
+          await DB.put('customButtons', arr[i]);
+        }
+        this.renderSettingsView();
+      },
+
+      async deleteCustomButton(id) {
+        await DB.delete('customButtons', id);
+        this.state.customButtons = this.state.customButtons.filter((b) => b.id !== id);
+        this.renderSettingsView();
+        this.toast('কাস্টম বাটন মুছে ফেলা হয়েছে');
+      },
+
+      executeCustomButton(id) {
+        const b = this.state.customButtons.find((x) => x.id === id);
+        if (!b) return;
+        if (b.action === 'open_url' && b.target) {
+          window.open(b.target, '_blank', 'noopener,noreferrer');
+        } else if (b.action === 'new_note') {
+          this.createNewNote(b.target || null);
+        } else if (b.action === 'open_category') {
+          this.filterNotesByCategory(b.target || 'cat_personal');
+        } else if (b.action === 'open_checklist') {
+          this.navigate('checklist');
+        } else if (b.action === 'open_vault') {
+          this.navigate('vault');
+        }
+      },
+
+      /* ---------------------------------------------------------
+         10. SETTINGS, BACKUP & PROFILE
+      --------------------------------------------------------- */
+      renderSettingsView() {
+        this.populateCategorySelects();
+        const s = this.state.settings;
+        document.getElementById('set-app-name').value = s.appName;
+        document.getElementById('set-language').value = s.language;
+        document.getElementById('set-theme').value = s.theme;
+        document.getElementById('set-font-size').value = s.fontSize;
+        document.getElementById('set-default-font').value = s.defaultFont;
+        document.getElementById('set-default-cat').value = s.defaultCategory;
+        document.getElementById('set-autosave').checked = s.autoSave;
+
+        const listEl = document.getElementById('settings-custom-buttons-list');
+        if (!this.state.customButtons.length) {
+          listEl.innerHTML = `<p class="text-xs text-slate-400">এখনো কোনো কাস্টম বাটন তৈরি করা হয়নি। উপরের ফর্ম থেকে তৈরি করুন।</p>`;
+        } else {
+          listEl.innerHTML = this.state.customButtons.map((b, idx) => `
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-lg flex items-center justify-center text-base" style="background:${b.color}20; color:${b.color}">${this.escapeHTML(b.icon)}</span>
+                <div>
+                  <p class="font-bold text-sm">${this.escapeHTML(b.name)}</p>
+                  <p class="text-[11px] text-slate-400">Action: ${b.action} ${b.showOnHome ? '• হোম পেজে দৃশ্যমান' : '• লুকানো'}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1">
+                <button onclick="App.moveCustomButton(${idx}, -1)" title="উপরে নিন" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700"><i data-lucide="arrow-up" class="w-4 h-4"></i></button>
+                <button onclick="App.moveCustomButton(${idx}, 1)" title="নিচে নিন" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700"><i data-lucide="arrow-down" class="w-4 h-4"></i></button>
+                <button onclick="App.editCustomButton('${b.id}')" title="সম্পাদনা" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-teal-600"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                <button onclick="App.deleteCustomButton('${b.id}')" title="ডিলিট" class="p-1.5 rounded-lg hover:bg-rose-100 text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+          `).join('');
+        }
+        lucide.createIcons();
+      },
+
+      async updateSetting(key, val) {
+        this.state.settings[key] = val;
+        await DB.put('meta', { key: 'settings', value: this.state.settings });
+        this.applySettingsToUI();
+        this.toast('সেটিংস সংরক্ষিত হয়েছে');
+      },
+
+      applySettingsToUI() {
+        const s = this.state.settings;
+        document.getElementById('sidebar-app-name').textContent = s.appName;
+        document.getElementById('header-app-name').textContent = s.appName;
+        document.title = s.appName;
+
+        document.documentElement.classList.toggle('dark', s.theme === 'dark');
+        document.documentElement.style.setProperty('--base-font-size', s.fontSize || '16px');
+
+        // Profile sync in header/sidebar
+        const p = this.state.profile;
+        const avatarUrl = p.photo || 'https://placehold.co/80x80/0f766e/ffffff?text=SN';
+        document.getElementById('sidebar-avatar').src = avatarUrl;
+        document.getElementById('header-avatar').src = avatarUrl;
+        document.getElementById('sidebar-user-name').textContent = p.name || 'ব্যবহারকারী';
+        document.getElementById('sidebar-user-sub').textContent = p.phone || p.email || 'প্রোফাইল সম্পাদনা করুন';
+      },
+
+      toggleTheme() {
+        const next = this.state.settings.theme === 'dark' ? 'light' : 'dark';
+        this.updateSetting('theme', next);
+      },
+
+      toggleLanguage() {
+        const next = this.state.settings.language === 'bn' ? 'en' : 'bn';
+        this.updateSetting('language', next);
+        this.applyLanguageLabels();
+      },
+
+      applyLanguageLabels() {
+        const isEn = this.state.settings.language === 'en';
+        const dict = {
+          nav_home: isEn ? 'Home Dashboard' : 'হোম ড্যাশবোর্ড',
+          nav_notes: isEn ? 'All Notes' : 'সকল নোট',
+          nav_new_note: isEn ? 'Write New Note' : 'নতুন নোট লিখুন',
+          nav_checklist: isEn ? 'Checklist & Todo' : 'চেকলিস্ট ও কাজ',
+          nav_vault: isEn ? 'Images & Docs' : 'ছবি ও ডকুমেন্ট',
+          nav_categories: isEn ? 'Categories' : 'বিভাগসমূহ',
+          nav_reports: isEn ? 'Reports & Bin' : 'রিপোর্ট ও রিসাইকেল বিন',
+          nav_settings: isEn ? 'Settings & Builder' : 'সেটিংস ও বাটন বিল্ডার',
+          btn_new_note: isEn ? 'New Note' : 'নতুন নোট',
+          quick_note: isEn ? 'Quick Note' : 'দ্রুত নোট',
+          quick_todo: isEn ? 'Task List' : 'কাজের তালিকা',
+          stat_notes: isEn ? 'Total Notes' : 'মোট নোটের সংখ্যা',
+          stat_media: isEn ? 'Images & Docs' : 'সংরক্ষিত ছবি ও ডকুমেন্ট',
+          stat_tasks: isEn ? 'Pending Tasks' : 'বাকি থাকা কাজ',
+          stat_categories: isEn ? 'Categories' : 'নোটের বিভাগসমূহ',
+          shortcut_buttons: isEn ? 'Shortcuts & Custom Buttons' : 'প্রয়োজনীয় শর্টকাট ও কাস্টম বাটন',
+          pinned_notes: isEn ? 'Pinned Notes' : 'পিন করা নোট',
+          important_notes: isEn ? 'Important Notes' : 'গুরুত্বপূর্ণ নোট',
+          latest_notes: isEn ? 'Latest Notes' : 'সর্বশেষ তৈরি করা নোট',
+          recent_tasks: isEn ? 'Recent Tasks' : 'সাম্প্রতিক কাজের তালিকা',
+          all_notes_title: isEn ? 'All Notes & Search' : 'সকল নোট ও অনুসন্ধান'
+        };
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const k = el.dataset.i18n;
+          if (dict[k]) el.textContent = dict[k];
+        });
+      },
+
+      /* ---------------------------------------------------------
+         BACKUP & RESTORE (JSON & TXT)
+      --------------------------------------------------------- */
+      async exportFullBackupJSON() {
+        const backup = {
+          app: 'SMART NOTE BD',
+          exportedAt: new Date().toISOString(),
+          notes: this.state.notes,
+          categories: this.state.categories,
+          checklists: this.state.checklists,
+          customButtons: this.state.customButtons,
+          settings: this.state.settings,
+          profile: this.state.profile
+        };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `SmartNoteBD_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        this.toast('সম্পূর্ণ ব্যাকআপ JSON ফাইল ডাউনলোড হয়েছে!');
+      },
+
+      async importFullBackupJSON(file) {
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          if (!data || !Array.isArray(data.notes)) {
+            this.toast('সঠিক ব্যাকআপ ফাইল নয়!');
+            return;
+          }
+          for (const c of data.categories || []) await DB.put('categories', c);
+          for (const n of data.notes || []) await DB.put('notes', n);
+          for (const cl of data.checklists || []) await DB.put('checklists', cl);
+          for (const b of data.customButtons || []) await DB.put('customButtons', b);
+          if (data.settings) await DB.put('meta', { key: 'settings', value: data.settings });
+          if (data.profile) await DB.put('meta', { key: 'profile', value: data.profile });
+
+          await this.loadAllData();
+          this.applySettingsToUI();
+          this.navigate('home');
+          this.toast('ব্যাকআপ থেকে সব ডেটা সফলভাবে পুনরুদ্ধার হয়েছে!');
+        } catch (err) {
+          console.error(err);
+          this.toast('ব্যাকআপ ফাইল পড়তে সমস্যা হয়েছে');
+        }
+      },
+
+      exportAllNotesBundle() {
+        const activeNotes = this.state.notes.filter((n) => !n.deleted);
+        if (!activeNotes.length) {
+          this.toast('ডাউনলোড করার মতো কোনো নোট নেই');
+          return;
+        }
+        const bundle = activeNotes
+          .map((n, i) => `=== [${i + 1}] ${n.title || 'শিরোনামহীন নোট'} (${this.formatTimestamp(n.updatedAt)}) ===\n${this.stripHTML(n.content)}\n`)
+          .join('\n--------------------------------------------------\n\n');
+        const blob = new Blob([bundle], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `SmartNoteBD_All_Notes_${new Date().toISOString().slice(0, 10)}.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+        this.toast('সব নোট একসঙ্গে ডাউনলোড হয়েছে!');
+      },
+
+      factoryResetData() {
+        this.openDialog({
+          title: 'সতর্কতা: সব ডেটা মুছে ফেলুন',
+          message: 'আপনি কি নিশ্চিত যে সব নোট, ছবি, ডকুমেন্ট ও তালিকা স্থায়ীভাবে মুছে ফেলতে চান? আগে ব্যাকআপ ডাউনলোড করে নেওয়া ভালো।',
+          onConfirm: async () => {
+            await DB.clearStore('notes');
+            await DB.clearStore('checklists');
+            await DB.clearStore('customButtons');
+            await this.loadAllData();
+            this.navigate('home');
+            this.toast('সব ডেটা পরিষ্কার করা হয়েছে');
+          }
+        });
+      },
+
+      /* ---------------------------------------------------------
+         PROFILE MANAGEMENT
+      --------------------------------------------------------- */
+      renderProfileView() {
+        const p = this.state.profile;
+        document.getElementById('prof-name').value = p.name || '';
+        document.getElementById('prof-phone').value = p.phone || '';
+        document.getElementById('prof-email').value = p.email || '';
+        document.getElementById('prof-bio').value = p.bio || '';
+        document.getElementById('profile-display-name').textContent = p.name || 'ব্যবহারকারীর প্রোফাইল';
+        if (p.photo) {
+          document.getElementById('profile-photo-preview').src = p.photo;
+        }
+      },
+
+      async updateProfilePhoto(file) {
+        if (!file) return;
+        const dataUrl = await this.readFileAsDataURL(file);
+        this.state.profile.photo = dataUrl;
+        document.getElementById('profile-photo-preview').src = dataUrl;
+        await DB.put('meta', { key: 'profile', value: this.state.profile });
+        this.applySettingsToUI();
+        this.toast('প্রোফাইল ছবি আপডেট হয়েছে');
+      },
+
+      async saveProfile(e) {
+        e.preventDefault();
+        this.state.profile.name = document.getElementById('prof-name').value.trim();
+        this.state.profile.phone = document.getElementById('prof-phone').value.trim();
+        this.state.profile.email = document.getElementById('prof-email').value.trim();
+        this.state.profile.bio = document.getElementById('prof-bio').value.trim();
+        await DB.put('meta', { key: 'profile', value: this.state.profile });
+        this.applySettingsToUI();
+        this.renderProfileView();
+        this.toast('প্রোফাইল তথ্য সংরক্ষিত হয়েছে!');
+      },
+
+      /* ---------------------------------------------------------
+         HELPERS & CUSTOM DIALOG / TOAST
+      --------------------------------------------------------- */
+      populateCategorySelects() {
+        const catOptions = this.state.categories
+          .map((c) => `<option value="${c.id}">${c.icon} ${this.escapeHTML(c.name)}</option>`)
+          .join('');
+
+        const editorCat = document.getElementById('editor-category');
+        if (editorCat) editorCat.innerHTML = catOptions;
+
+        const filterCat = document.getElementById('notes-filter-category');
+        if (filterCat) {
+          const cur = filterCat.value;
+          filterCat.innerHTML = `<option value="all">সকল বিভাগ</option>` + catOptions;
+          if (cur) filterCat.value = cur;
+        }
+
+        const cbtnCat = document.getElementById('cbtn-target-cat');
+        if (cbtnCat) cbtnCat.innerHTML = catOptions;
+
+        const setDefaultCat = document.getElementById('set-default-cat');
+        if (setDefaultCat) setDefaultCat.innerHTML = catOptions;
+      },
+
+      getCategoryById(id) {
+        return (
+          this.state.categories.find((c) => c.id === id) ||
+          this.state.categories[0] || { id: 'cat_other', name: 'অন্যান্য', icon: '📌', color: '#64748b' }
+        );
+      },
+
+      stripHTML(html) {
+        const div = document.createElement('div');
+        div.innerHTML = html || '';
+        return div.textContent || div.innerText || '';
+      },
+
+      escapeHTML(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      },
+
+      formatBytes(bytes) {
+        if (!bytes) return '0 B';
+        const k = 1024;
+        const sizes = ['B', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+      },
+
+      toast(msg) {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className =
+          'pointer-events-auto px-4 py-3 rounded-2xl bg-slate-900 dark:bg-teal-700 text-white text-xs sm:text-sm font-medium shadow-xl border border-white/10 flex items-center gap-2 transition-all';
+        el.innerHTML = `<span>✨</span><span>${this.escapeHTML(msg)}</span>`;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 300);
+        }, 2800);
+      },
+
+      openDialog({ title, message, inputs = [], onConfirm }) {
+        const modal = document.getElementById('dialog-modal');
+        document.getElementById('dialog-title').textContent = title;
+        document.getElementById('dialog-message').textContent = message;
+        const inputsWrap = document.getElementById('dialog-inputs');
+
+        if (inputs.length) {
+          inputsWrap.classList.remove('hidden');
+          inputsWrap.innerHTML = inputs
+            .map(
+              (inp) => `
+              <div>
+                <label class="block text-xs font-semibold mb-1">${inp.label}</label>
+                <input id="${inp.id}" type="${inp.type || 'text'}" value="${this.escapeHTML(inp.value || '')}" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
+              </div>
+            `
+            )
+            .join('');
+        } else {
+          inputsWrap.classList.add('hidden');
+          inputsWrap.innerHTML = '';
+        }
+
+        modal.classList.remove('hidden');
+
+        const cancelBtn = document.getElementById('dialog-cancel-btn');
+        const confirmBtn = document.getElementById('dialog-confirm-btn');
+
+        const close = () => modal.classList.add('hidden');
+        cancelBtn.onclick = close;
+        confirmBtn.onclick = async () => {
+          close();
+          if (onConfirm) await onConfirm();
+        };
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => App.init());
+  </script>
+</body>
+</html>
